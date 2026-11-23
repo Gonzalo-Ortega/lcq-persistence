@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "lcq-persistence"
+abstract: >-
+  Persistent lower central series quotients (LCQ barcodes) of filtered
+  2-dimensional CW complexes, in pure Python.
+authors:
+  - family-names: "Ortega Carpintero"
+    given-names: "Gonzalo"
+    orcid: "https://orcid.org/0009-0005-4258-7537"
+version: "0.1.0"
+license: GPL-3.0-or-later
+repository-code: "https://github.com/Gonzalo-Ortega/lcq-persistence"
+keywords:
+  - topological data analysis
+  - persistent homology
+  - lower central series
+  - nilpotent quotient algorithm
+  - fundamental group
