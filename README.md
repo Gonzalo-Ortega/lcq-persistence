@@ -19,7 +19,7 @@ complement of the Borromean rings from that of the unlink.
 Python 3.10 or later:
 
 ```bash
-pip install git+https://github.com/Gonzalo-Ortega/lcq-persistence.git
+pip install lcq-persistence
 ```
 
 or, to work on the code:
@@ -110,7 +110,8 @@ Filtration levels are the integers $0, 1, \dots, N$.
 
 The results agree with GAP's nilpotent quotient program `nq`, run from
 scratch at every level, on random presentations and filtrations and on the
-example complexes of the tests: see [validation/](validation/).
+example complexes of the tests: see
+[validation/](https://github.com/Gonzalo-Ortega/lcq-persistence/tree/main/validation).
 
 The cost grows quickly with the first Betti number $b_1$ of the early
 levels. By Witt's formula, layer $k$ has about $b_1^k / k$ generators.
@@ -158,7 +159,8 @@ or `pytest`. The tests are pure Python. They check the algorithm on worked
 examples, check random filtrations against independent computations, and
 compare the barcodes of the example complexes with stored ones, which agree
 with GAP's `nq`. The checks against GAP itself are in
-[validation/](validation/), which needs SageMath.
+[validation/](https://github.com/Gonzalo-Ortega/lcq-persistence/tree/main/validation),
+which needs SageMath.
 
 ## Layout
 
@@ -185,11 +187,13 @@ quotient program `nq` in `validation/`.
 ## Citing
 
 If you use this package in your work, please cite it. GitHub's "Cite this
-repository" button gives the reference, from [CITATION.cff](CITATION.cff).
+repository" button gives the reference, from
+[CITATION.cff](https://github.com/Gonzalo-Ortega/lcq-persistence/blob/main/CITATION.cff).
 The DOI [10.5281/zenodo.24474871](https://doi.org/10.5281/zenodo.24474871)
 cites all versions, and each release also has its own DOI on Zenodo:
 version 0.1.0 is [10.5281/zenodo.24474872](https://doi.org/10.5281/zenodo.24474872).
 
 ## License
 
-GNU General Public License, version 3 or later: see [LICENSE](LICENSE).
+GNU General Public License, version 3 or later: see
+[LICENSE](https://github.com/Gonzalo-Ortega/lcq-persistence/blob/main/LICENSE).
