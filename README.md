@@ -1,5 +1,7 @@
 # lcq-persistence
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24474871.svg)](https://doi.org/10.5281/zenodo.24474871)
+
 Persistent lower central series quotients (LCQ barcodes) of filtered
 2-dimensional CW complexes, in pure Python.
 
@@ -184,6 +186,9 @@ quotient program `nq` in `validation/`.
 
 If you use this package in your work, please cite it. GitHub's "Cite this
 repository" button gives the reference, from [CITATION.cff](CITATION.cff).
+The DOI [10.5281/zenodo.24474871](https://doi.org/10.5281/zenodo.24474871)
+cites all versions, and each release also has its own DOI on Zenodo:
+version 0.1.0 is [10.5281/zenodo.24474872](https://doi.org/10.5281/zenodo.24474872).
 
 ## License
 

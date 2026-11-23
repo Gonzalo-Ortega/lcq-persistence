@@ -10,6 +10,15 @@ authors:
     given-names: "Gonzalo"
     orcid: "https://orcid.org/0009-0005-4258-7537"
 version: "0.1.0"
+date-released: 2026-11-23
+doi: 10.5281/zenodo.24474871
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.24474871
+    description: "All versions"
+  - type: doi
+    value: 10.5281/zenodo.24474872
+    description: "Version 0.1.0"
 license: GPL-3.0-or-later
 repository-code: "https://github.com/Gonzalo-Ortega/lcq-persistence"
 keywords:
