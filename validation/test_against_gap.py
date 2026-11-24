@@ -16,7 +16,7 @@ which is skipped without it).
      DiGraph), the nested presentations present the same groups as the
      default ones, and the barcodes of layers 1, 2 and 3 are the looping
      pipeline's (and those stored in tests/test_pipeline.py).
-  4. The link presentations stored in examples/complexes.py are HAP's.
+  4. The link presentations stored in lcq_persistence.examples are HAP's.
 
 Run with  python3 validation/test_against_gap.py [--quick]  (--quick runs
 fewer random cases and skips the slowest layers), or with pytest.
@@ -32,6 +32,7 @@ import unittest
 import looping_reference as ref
 from sage.all import ZZ, libgap, matrix
 
+from lcq_persistence import examples
 from lcq_persistence.algorithms.persistent_nilpotent_quotients import (
     HermiteNormalForm,
     clean_relators,
@@ -41,7 +42,6 @@ from lcq_persistence.algorithms.persistent_nilpotent_quotients import (
     persistent_lcs,
     smith_form,
 )
-from lcq_persistence.examples import complexes as cx
 
 # The worked examples, random filtrations and complexes of tests/.
 sys.path.insert(
@@ -393,7 +393,7 @@ def test_pipeline_barcodes():
 # ---------------------------------------------------------------------
 
 def test_link_presentations_match_hap():
-    # The Wirtinger presentations of examples/complexes.py are those of
+    # The Wirtinger presentations of lcq_persistence.examples are those of
     # HAP's KnotGroup(PureCubicalKnot(coords)), with the generators of
     # each coarser link a prefix of the finer one's.
     if not libgap.eval('IsPackageLoaded("hap")').sage():
@@ -403,7 +403,8 @@ def test_link_presentations_match_hap():
         libgap.LoadPackage('hap')
         if not libgap.eval('IsPackageLoaded("hap")').sage():
             skip('needs the GAP package HAP')
-    for name, (coords_list, n_generators, relators) in cx.LINK_FILTRATIONS.items():
+    for name, (coords_list, n_generators, relators) in \
+            examples.LINK_FILTRATIONS.items():
         groups = [libgap.KnotGroup(libgap.PureCubicalKnot(coords))
                   for coords in coords_list]
         names = [[str(g) for g in libgap.FreeGeneratorsOfFpGroup(G)] for G in groups]

@@ -1,6 +1,6 @@
 """
-Tests for the pipeline, complex -> barcodes, in pure Python, on the example
-complexes and point cloud filtrations of lcq_persistence.examples:
+Tests for the pipeline, complex -> barcodes, in pure Python, on the
+examples of lcq_persistence.examples and the complexes of complexes.py:
 
   - the Morse matchings are acyclic, checked on the whole modified Hasse
     diagram (independently of the local check of morse_matching), only pair
@@ -12,20 +12,26 @@ complexes and point cloud filtrations of lcq_persistence.examples:
     dimension 1, for the filtrations from simplex trees;
   - the barcodes of layers 1, 2 and 3 are the ones the looping pipeline of
     validation/ (GAP's nq at every level) gives;
+  - the Rips and molecular examples have the expected numbers of bars
+    (the molecular ones only once their crystal
+    structure is downloaded), and the plotting functions draw them;
   - the examples of the README give what it says.
 
 Run with  python3 tests/test_pipeline.py [--quick]  (--quick leaves out the
 largest complex), or with pytest.
 """
 
+import os
 import sys
 import time
 import traceback
+import unittest
 from collections import Counter
 
-from lcq_persistence import C2CWComplex
-from lcq_persistence.examples import complexes as cx
-from lcq_persistence.examples import data_sets as ds
+import complexes as tc
+
+from lcq_persistence import C2CWComplex, examples
+from lcq_persistence.filtrations import rips_simplex_tree
 
 INF = float('inf')
 QUICK = '--quick' in sys.argv
@@ -41,35 +47,35 @@ def pipeline_complexes():
         return lambda: C2CWComplex.from_simplex_tree(tree)
 
     def sublevel(points, n_levels = 6):
-        return ds.rips_simplex_tree(
+        return rips_simplex_tree(
             points, rips_type = 'sublevel', base_index = 0, max_edge_length = 56,
             n_levels = n_levels, max_value = 280, max_dimension = 3,
         )
 
     complexes = {
-        'big torus': (cx.big_torus_complex, None, 3),
-        'small squared torus': (cx.small_squared_torus_complex, None, 3),
-        'small squared (not) RP2': (cx.small_squared_not_RP2_complex, None, 3),
-        'simplicial RP2': (cx.simplicial_RP2_complex, None, 3),
-        'wedge filtration': (cx.wedge_filtration_complex, None, 3),
-        'torus filtration': (cx.torus_filtration_complex, None, 3),
-        'unlinked (handmade)': (cx.unlinked_handmade_filtration_complex, None, 3),
-        'unlinked': (cx.unlinked_filtration_complex, None, 3),
-        'linked': (cx.linked_filtration_complex, None, 3),
-        'borromean': (cx.borromean_filtration_complex, None, 3),
+        'big torus': (tc.big_torus_complex, None, 3),
+        'small squared torus': (tc.small_squared_torus_complex, None, 3),
+        'small squared (not) RP2': (tc.small_squared_not_RP2_complex, None, 3),
+        'simplicial RP2': (tc.simplicial_RP2_complex, None, 3),
+        'wedge filtration': (examples.wedge, None, 3),
+        'torus filtration': (examples.torus, None, 3),
+        'unlinked (handmade)': (tc.unlinked_handmade_filtration_complex, None, 3),
+        'unlinked': (examples.unlink_complement, None, 3),
+        'linked': (examples.hopf_chain_complement, None, 3),
+        'borromean': (examples.borromean_complement, None, 3),
     }
-    torus = ds.torus_grid_point_cloud(n_u = 24, n_v = 7, R = 100, r = 40)
+    torus = tc.torus_grid_point_cloud(n_u = 24, n_v = 7, R = 100, r = 40)
     for name, tree in (
         ('torus cloud', sublevel(torus)),
-        ('sphere wedge cloud', sublevel(ds.sphere_wedge_bouquet_point_cloud())),
+        ('sphere wedge cloud', sublevel(tc.sphere_wedge_bouquet_point_cloud())),
         ('torus cloud, 12 levels', sublevel(torus, 12)),
     ):
         complexes[name] = (from_tree(tree), tree, 3)
     if not QUICK:
         # Level 0 is free of rank 49: layer 2 has 1176 generators there,
         # and layer 3 (39200) is out of reach.
-        grid = ds.torus_grid_point_cloud(n_u = 16, n_v = 7, R = 100, r = 50)
-        tree = ds.rips_simplex_tree(grid, max_edge_length = 80)
+        grid = tc.torus_grid_point_cloud(n_u = 16, n_v = 7, R = 100, r = 50)
+        tree = rips_simplex_tree(grid, max_edge_length = 80)
         complexes['torus grid Rips'] = (from_tree(tree), tree, 2)
     return complexes
 
@@ -236,7 +242,7 @@ def test_nested_presentations():
 
     # nested_filtrated_presentations refuses the default matching when it
     # pairs cells of different levels (the big torus complex does)
-    X = cx.big_torus_complex()
+    X = tc.big_torus_complex()
     X.generate_matching()
     try:
         X.nested_filtrated_presentations()
@@ -263,6 +269,92 @@ def test_barcodes():
         for layer, barcode in barcodes.items():
             assert all(dim == layer for dim, _ in barcode), (name, layer)
             assert bar_counts(barcode) == EXPECTED[name][layer], (name, layer)
+
+
+# The number of bars and of infinite bars of each layer of the examples that
+# test_barcodes does not cover: the Rips filtrations and the molecular
+# rings.
+RIPS_BARS = {
+    'torus_rips': {1: (17, 2), 2: (136, 0)},
+    'wedge_rips': {1: (15, 2), 2: (94, 1)},
+}
+MOLECULAR_BARS = {
+    'borromean_molecule': {1: (21, 3), 2: (66, 3), 3: (294, 6)},
+    'detached_rings': {1: (21, 3), 2: (66, 3), 3: (296, 8)},
+}
+
+
+def skip(reason):
+    # pytest's skip under pytest; otherwise unittest.SkipTest, which main()
+    # reports
+    if 'pytest' in sys.modules:
+        import pytest
+        pytest.skip(reason)
+    raise unittest.SkipTest(reason)
+
+
+def check_examples(expected):
+    for name, layers in expected.items():
+        X = getattr(examples, name)()
+        assert len(X.scales) == X.filtration_levels + 1, name
+        bars = X.lcs_barcodes(max_layer = max(layers))
+        counts = {layer: (len(barcode), sum(1 for _, (_, d) in barcode if d == INF))
+                  for layer, barcode in bars.items()}
+        assert counts == layers, (name, counts)
+
+
+def test_rips_examples():
+    check_examples(RIPS_BARS)
+    # X.points are the vertices, in the order of the 0-cells: every edge is
+    # at most as long as the scale of its level.
+    for name in RIPS_BARS:
+        X = getattr(examples, name)()
+        assert len(X.points) == len(X.cells_lists[0]), name
+        for edge in X.cells_lists[1]:
+            a, b = (X.points[v.count] for v, _ in edge.boundary_cells)
+            length = sum((p - q) ** 2 for p, q in zip(a, b)) ** 0.5
+            assert length <= X.scales[edge.filtration_level] + 1e-9, (name, edge.name)
+
+
+def test_molecular_examples():
+    if not os.path.exists(os.path.join(examples.DATA_DIR, 'cod_1566755.cif')):
+        skip('the crystal structure of the molecular examples is not downloaded')
+    check_examples(MOLECULAR_BARS)
+    for name in MOLECULAR_BARS:
+        assert getattr(examples, name)().points.shape == (396, 3), name
+
+
+def test_plots():
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    from lcq_persistence import plotting
+
+    fig = examples.wedge().plot_barcodes(max_layer = 3, title = 'wedge')
+    assert [ax.get_title() for ax in fig.axes] == ['LCQ1', 'LCQ2', 'LCQ3']
+    plt.close(fig)
+
+    # plot_complex: needs the coordinates of the 0-cells
+    fig = examples.torus_rips().plot_complex(scale = 48)
+    assert fig.axes[0].get_title() == 'Scale 48'
+    plt.close(fig)
+    try:
+        examples.torus().plot_complex()
+    except ValueError:
+        pass
+    else:
+        raise AssertionError('a complex without points was drawn')
+
+    # draw_stick_model: one colour per molecule (here, two triangles of
+    # atoms 1 angstrom apart, 10 angstrom from each other)
+    triangle = np.array([[0, 0, 0], [1, 0, 0], [0.5, 0.8, 0]])
+    _, ax = plt.subplots()
+    plotting.draw_stick_model(ax, np.vstack([triangle, triangle + 10]), ['red', 'blue'])
+    colors = {tuple(c) for c in ax.collections[0].get_colors()}
+    assert len(ax.collections[0].get_segments()) == 6 and len(colors) == 2
+    plt.close('all')
 
 
 def test_readme_examples():
@@ -303,6 +395,9 @@ TESTS = [
     test_nested_presentations,
     test_layer_1_is_h1,
     test_barcodes,
+    test_rips_examples,
+    test_molecular_examples,
+    test_plots,
     test_readme_examples,
 ]
 
@@ -313,6 +408,8 @@ def main(tests):
         start = time.perf_counter()
         try:
             test()
+        except unittest.SkipTest as reason:
+            print(f'skip  {test.__name__}: {reason}')
         except Exception: # noqa: BLE001 (report every failing test, then go on)
             failed.append(test.__name__)
             print(f'FAIL  {test.__name__}:')
@@ -324,7 +421,7 @@ def main(tests):
     if failed:
         print(f'{len(failed)} of {len(tests)} tests FAILED: {", ".join(failed)}')
         sys.exit(1)
-    print(f'All {len(tests)} tests passed.')
+    print(f'All {len(tests)} tests passed (or skipped).')
 
 
 if __name__ == '__main__':

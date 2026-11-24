@@ -24,7 +24,7 @@ from sage.all import FreeGroup, libgap
 from sage.libs.gap.element import GapElement
 
 from lcq_persistence.algorithms.graded_smith_normal_form import GradedSNF
-from lcq_persistence.examples.complexes import LINK_FILTRATIONS
+from lcq_persistence.examples import LINK_FILTRATIONS
 
 INF = float('inf')
 
@@ -88,7 +88,7 @@ def test_torus_filtration():
 def test_borromean_filtration():
     """
     The link groups of the Borromean rings, the 2-component unlink and the
-    unknot, as examples/complexes.py stores them (HAP's KnotGroup):
+    unknot, as lcq_persistence.examples stores them (HAP's KnotGroup):
 
         borromean  = < f1, f2, f3 |
                        f3 f2^-1 f3^-1 f1^-1 f3 f2 f3^-1 f2^-1 f1 f2,

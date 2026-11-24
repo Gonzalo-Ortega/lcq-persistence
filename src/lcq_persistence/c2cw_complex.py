@@ -48,6 +48,12 @@ class C2CWComplex:
 
     Cells are referred to by their index in these lists. See also the
     constructors from_simplex_tree and from_presentation.
+
+    scales, if set, is the scale of each level (a Rips edge length, a ball
+    radius, ...), and scale_label its name: plot_barcodes then puts them
+    on the x-axis. points, if set, is the point cloud the filtration comes
+    from (for a Rips filtration, the coordinates of the vertices, in the
+    order of the 0-cells). The examples set them where they are known.
     """
 
     def __init__(
@@ -68,6 +74,9 @@ class C2CWComplex:
         self.filtration_unmatched_1_cells = [set()]
         self.filtration_matched_1_cells_with_0_cells = [set()]
         self.filtration_matched_1_cells_with_2_cells = [set()]
+        self.scales = None
+        self.scale_label = None
+        self.points = None
 
         # Initialize cells
         for f in cells_0:
@@ -97,11 +106,13 @@ class C2CWComplex:
                 self.filtration_unmatched_1_cells[f].remove(cell_1)
 
     @classmethod
-    def from_simplex_tree(cls, st):
+    def from_simplex_tree(cls, st, points = None):
         """
         The 2-skeleton of a GUDHI simplex tree whose filtration values are
-        the integer levels 0, 1, ..., N (data_sets.rips_simplex_tree builds
-        such trees from point clouds).
+        the integer levels 0, 1, ..., N (filtrations.rips_simplex_tree builds
+        such trees from point clouds). points, the coordinates of the
+        vertices (row i for vertex i of the tree), go to X.points in the
+        order of the 0-cells, for plot_complex.
         """
         # Simplices go in in filtration order, each at its own (integer)
         # level, vertices included. GUDHI vertex labels are mapped to cell
@@ -134,6 +145,10 @@ class C2CWComplex:
                 X.insert(
                     boundary=((c0, 1), (c2, 1), (c1, -1)), dimension=2, filtration=fil
                 )
+        if points is not None:
+            import numpy as np
+
+            X.points = np.asarray(points)[sorted(vertex_index, key = vertex_index.get)]
         return X
 
     @classmethod
@@ -151,8 +166,8 @@ class C2CWComplex:
                       that level (the same group as the relator
                       [(generator, 1)])
 
-        examples/complexes.py builds the link-complement filtrations this
-        way, from Wirtinger presentations: going from a link to one with
+        The link-complement examples (lcq_persistence.examples) are built
+        this way, from Wirtinger presentations: going from a link to one with
         fewer components caps the meridians of the removed components.
 
         The Morse matching can only collapse a 2-cell through an edge that
@@ -295,3 +310,57 @@ class C2CWComplex:
             self, max_layer = max_layer, verbose = verbose,
             print_timings = print_timings,
         )
+
+    def plot_barcodes(self, max_layer = 2, barcodes = None, title = None,
+                      collapse = False):
+        """
+        Plots the LCS barcodes of layers 1, ..., max_layer side by side, on
+        the same axis: the filtration levels, or the scale of each level
+        when self.scales is set. barcodes, as lcs_barcodes returns them,
+        saves computing them again (its layers are then the ones drawn).
+        collapse = True draws repeated bars once, labelled with their
+        number, for layers with many bars. Returns the matplotlib figure;
+        in a script, show it with matplotlib.pyplot.show().
+        """
+        import matplotlib.pyplot as plt
+
+        from lcq_persistence import plotting
+
+        if barcodes is None:
+            barcodes = self.lcs_barcodes(max_layer = max_layer)
+        layers = sorted(barcodes)
+        fig, axes = plt.subplots(1, len(layers), squeeze = False,
+                                 figsize = (4.5 * len(layers), 3))
+        options = {'collapse': collapse, 'scales': self.scales}
+        if self.scale_label is not None:
+            options['scale_label'] = self.scale_label
+        for ax, layer in zip(axes[0], layers):
+            plotting.draw_barcode(ax, barcodes[layer], f'LCQ{layer}',
+                                  self.filtration_levels + 1,
+                                  legend_title = 'LCQ level', **options)
+        if title is not None:
+            fig.suptitle(title)
+        fig.tight_layout()
+        return fig
+
+    def plot_complex(self, scale = None, level = None, color = '#ED333B',
+                     title = None, elev = 60, azim = -90):
+        """
+        Draws the complex at a level (by default the last one, or the last
+        one whose scale is at most scale), from the coordinates of its
+        0-cells, self.points: its vertices, edges and faint 2-cells, in 3D,
+        seen from elev and azim (in degrees, as matplotlib's view_init).
+        For the Rips examples, or a complex from from_simplex_tree(st,
+        points). Returns the matplotlib figure.
+        """
+        import matplotlib.pyplot as plt
+
+        from lcq_persistence import plotting
+
+        fig = plt.figure(figsize = (6, 4))
+        fig.subplots_adjust(left = 0, right = 1, bottom = 0, top = 0.92)
+        ax = fig.add_subplot(projection = '3d')
+        plotting.draw_complex(ax, self, scale = scale, level = level,
+                              color = color, title = title)
+        ax.view_init(elev = elev, azim = azim)
+        return fig

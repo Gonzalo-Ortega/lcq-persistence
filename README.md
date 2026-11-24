@@ -36,6 +36,10 @@ barcodes itself needs nothing beyond Python.
 
 ## Quick start
 
+The notebook
+[getting_started.ipynb](https://github.com/Gonzalo-Ortega/lcq-persistence/blob/main/notebooks/getting_started.ipynb)
+goes through this section and the next one, with the outputs.
+
 ```python
 import gudhi as gd
 from lcq_persistence import C2CWComplex
@@ -60,14 +64,20 @@ barcodes = X.lcs_barcodes(max_layer = 3)
 directly, e.g. `gd.plot_persistence_barcode(barcodes[2])`. The time of each
 stage is kept in `X.timings`.
 
+`X.plot_barcodes(max_layer = 3)` draws the barcodes of all the layers side
+by side, on the same axis, and returns the matplotlib figure. Pass
+`barcodes = barcodes` to reuse barcodes already computed.
+
 ## Building filtered complexes
 
 Filtration levels are the integers $0, 1, \dots, N$.
 
 - **From a GUDHI simplex tree** whose filtration values are those integers:
   `C2CWComplex.from_simplex_tree(st)`. Only the 2-skeleton is used.
-  `examples.data_sets.rips_simplex_tree` builds such a tree from a point
-  cloud, as a Rips filtration either by scale or grown from a base point.
+  `lcq_persistence.filtrations.rips_simplex_tree` builds such a tree from a
+  point cloud, as a Rips filtration either by scale or grown from a base
+  point. With `from_simplex_tree(st, points)`, `X.plot_complex(level)` can
+  then draw the complex at a level.
 - **By hand**: vertices, edges and 2-cells, each with its level. An edge
   `((i, j), level)` goes from vertex `i` to vertex `j`. A 2-cell
   `(((edge, sign), ...), level)` is attached along the word in the edges, with
@@ -85,12 +95,13 @@ Filtration levels are the integers $0, 1, \dots, N$.
 
 - **Complements of unions of balls** around a point cloud in $\mathbb{R}^3$, as
   the radius shrinks:
-  `C2CWComplex(*examples.data_sets.alpha_complement_filtration(points, max_radius, min_radius, n_levels))`.
+  `C2CWComplex(*alpha_complement_filtration(points, max_radius, min_radius, n_levels))`,
+  with `alpha_complement_filtration` from `lcq_persistence.filtrations`.
 - **From a filtered group presentation**, with all the generators at level 0
   and each relator entering at its own level:
   `C2CWComplex.from_presentation(num_generators, relators, caps)`.
-  `examples/complexes.py` builds link-complement filtrations this way, from
-  Wirtinger presentations.
+  The link-complement examples are built this way, from Wirtinger
+  presentations.
 
 ## How it works
 
@@ -136,17 +147,32 @@ result.barcode(2, 2)  # the same over F_2
 
 ## Examples
 
-```bash
-python -m lcq_persistence.examples.cw_examples            # handmade complexes, link complements
-python -m lcq_persistence.examples.point_cloud_examples   # lists the point cloud examples
-python -m lcq_persistence.examples.point_cloud_examples torus_vs_wedge
+Each example is a function that returns one filtered complex:
+
+```python
+from lcq_persistence import examples
+
+X = examples.borromean_complement()
+X.plot_barcodes(max_layer = 3)
 ```
 
-The point cloud examples include tori versus sphere wedges, grid cell
-recordings, molecular Borromean rings and catenanes, and a protein catenane.
-The real data sets are downloaded the first time they are used (about 350
-MB in total) to `~/.cache/lcq_persistence`. To keep them somewhere else, set
-the environment variable `LCQ_PERSISTENCE_DATA` to another directory.
+| Example | What it is |
+|---|---|
+| `torus()`, `wedge()` | hand-made filtrations of the torus and of $S^2 \vee S^1 \vee S^1$: the same homology, but LCQ2 tells them apart |
+| `unlink_complement()`, `hopf_chain_complement()`, `borromean_complement()` | complements of links of three rings, losing a component at each level: only LCQ3 tells the Borromean rings from the unlink |
+| `torus_rips()`, `wedge_rips()` | Rips filtrations of point clouds on a torus and on $S^2 \vee S^1 \vee S^1$ |
+| `borromean_molecule()`, `detached_rings()` | complements of the union of balls around the atoms of the molecular Borromean rings (COD 1566755), and of the same rings pulled apart |
+
+The Rips and molecular examples keep the scale of each level (edge length or
+radius) in `X.scales`, and `X.plot_barcodes` puts it on the x-axis. They
+also keep their point cloud in `X.points`: `X.plot_complex(scale = 48)` draws
+a Rips example at a scale, and `plotting.draw_stick_model` the molecules.
+[examples.ipynb](https://github.com/Gonzalo-Ortega/lcq-persistence/blob/main/notebooks/examples.ipynb)
+draws each example, and computes and plots its barcodes.
+
+The molecular examples download their crystal structure (about 5 MB) the
+first time, to `~/.cache/lcq_persistence`. To keep it somewhere else, set the
+environment variable `LCQ_PERSISTENCE_DATA` to another directory.
 
 ## Tests
 
@@ -155,10 +181,16 @@ python tests/test_persistent_nilpotent_quotients.py
 python tests/test_pipeline.py
 ```
 
-or `pytest`. The tests are pure Python. They check the algorithm on worked
+or `pytest`, or the notebook
+[run_tests.ipynb](https://github.com/Gonzalo-Ortega/lcq-persistence/blob/main/notebooks/run_tests.ipynb),
+which also runs the checks against GAP when SageMath is installed. The tests
+are pure Python. They check the algorithm on worked
 examples, check random filtrations against independent computations, and
 compare the barcodes of the example complexes with stored ones, which agree
-with GAP's `nq`. The checks against GAP itself are in
+with GAP's `nq`.
+[timings.ipynb](https://github.com/Gonzalo-Ortega/lcq-persistence/blob/main/notebooks/timings.ipynb)
+times the package on its examples, and against GAP's `nq`. The checks against
+GAP itself are in
 [validation/](https://github.com/Gonzalo-Ortega/lcq-persistence/tree/main/validation),
 which needs SageMath.
 
@@ -170,8 +202,15 @@ src/lcq_persistence/
   lcs_pipelines.py      the LCS persistence pipeline, complex -> barcodes
   algorithms/           Morse matching, nested presentations of pi_1,
                         persistent nilpotent quotients, graded barcodes
+  filtrations.py        Rips and ball-complement filtrations of point clouds
   plotting.py           plots of point clouds, filtrations and barcodes
-  examples/             example complexes, point clouds and scripts
+  examples.py           the examples, one filtered complex each
+notebooks/
+  getting_started.ipynb how to use the package, as in this README
+  examples.ipynb        the examples, with their figures and barcodes
+  run_tests.ipynb       runs the tests, and the checks against GAP
+  timings.ipynb         timings, and comparison tables against GAP's nq
+figures/                the figures of the examples
 tests/                  pure Python tests
 validation/             checks and timings against GAP's nq (needs SageMath)
 ```

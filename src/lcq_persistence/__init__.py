@@ -12,6 +12,7 @@ with the same homology.
     from lcq_persistence import C2CWComplex
     X = C2CWComplex.from_simplex_tree(simplex_tree)
     barcodes = X.lcs_barcodes(max_layer = 3)  # {layer: barcode}
+    X.plot_barcodes(max_layer = 3)
 
 Modules:
 
@@ -19,8 +20,9 @@ Modules:
     lcs_pipelines  the LCS persistence pipeline, complex -> barcodes
     algorithms     Morse matching, nested presentations of pi1, persistent
                    nilpotent quotients, graded barcodes
+    filtrations    Rips and ball-complement filtrations of point clouds
     plotting       plots of point clouds, filtrations and barcodes
-    examples       example complexes, point clouds and scripts
+    examples       the examples, one filtered complex each
 """
 
 from lcq_persistence.c2cw_complex import C2CWComplex

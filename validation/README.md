@@ -57,4 +57,6 @@ python validation/test_against_gap.py --quick    # without --quick: a few minute
 python validation/speed_test_against_nq.py --quick
 ```
 
-The tests also run with `pytest validation`.
+The tests also run with `pytest validation`, and from the notebook
+`notebooks/run_tests.ipynb`. `notebooks/timings.ipynb` shows the timings of
+`speed_test_against_nq.py` as tables.

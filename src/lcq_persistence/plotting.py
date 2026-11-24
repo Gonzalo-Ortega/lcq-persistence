@@ -9,10 +9,14 @@ from collections import Counter
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib import patheffects
+from matplotlib.collections import LineCollection
 from matplotlib.patches import Patch
 from matplotlib.ticker import MaxNLocator
 from matplotlib.widgets import Slider
 from mpl_toolkits.mplot3d.art3d import Line3DCollection, Poly3DCollection
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
+from scipy.spatial import cKDTree
 
 # Render all plot text with LaTeX when it is installed (matplotlib needs
 # latex, dvipng and ghostscript for it), with matplotlib's mathtext
@@ -62,10 +66,10 @@ def draw_barcode(ax, persistence, title, n_levels, legend_title = 'Dimension',
     # collapse = 'finite' only the finite ones, drawing every infinite bar.
     # scales
     # (the scale of each level, as returned by
-    # data_sets.rips_simplex_tree(return_scales = True)) puts the x-axis
+    # filtrations.rips_simplex_tree(return_scales = True)) puts the x-axis
     # in scale instead of levels, with the infinity tick past the last
     # scale, and scale_label under it. Decreasing scales (the radius of
-    # data_sets.alpha_complement_filtration) give a decreasing axis.
+    # filtrations.alpha_complement_filtration) give a decreasing axis.
     # scale_range = (first, last) sets the ends of the axis instead of the
     # first and last scale, so the barcodes of several filtrations line up.
     # rows leaves room for that many bars (at least the ones drawn), with
@@ -183,9 +187,63 @@ def draw_point_cloud(ax, points, title = 'Point cloud', color = '#F54927'):
     ax.set_zlabel('z')
     ax.set_title(title)
 
+def draw_complex(ax, X, scale = None, level = None, color = '#ED333B', title = None):
+    # The 2-skeleton of the C2CWComplex X at a level, on the 3D axis ax: its
+    # vertices, edges and (faint) 2-cells, from the coordinates of its
+    # 0-cells, X.points (as the Rips examples and from_simplex_tree(st,
+    # points) keep them). The level is level, or the last one whose scale
+    # (X.scales) is at most scale, or the last level.
+    if X.points is None or len(X.points) != len(X.cells_lists[0]):
+        raise ValueError('X.points must hold the coordinates of the 0-cells: build '
+                         'X with from_simplex_tree(st, points)')
+    points = np.asarray(X.points)
+    if level is None:
+        level = (X.filtration_levels if scale is None
+                 else int(np.searchsorted(X.scales, scale, side = 'right')) - 1)
+    edges = [points[[v.count for v, _ in edge.boundary_cells]]
+             for edge in X.cells_lists[1] if edge.filtration_level <= level]
+    # Each 2-cell as the polygon of its boundary word: the first vertex of
+    # each edge, in the direction of its sign.
+    polygons = [points[[edge.boundary_cells[0 if sign == 1 else 1][0].count
+                        for edge, sign in cell.boundary_cells]]
+                for cell in X.cells_lists[2] if cell.filtration_level <= level]
+    ax.add_collection3d(Poly3DCollection(polygons, facecolor = color, alpha = 0.06,
+                                         edgecolor = 'none'))
+    ax.add_collection3d(Line3DCollection(edges, colors = color, linewidths = 0.3,
+                                         alpha = 0.5))
+    ax.scatter(*points.T, color = color, s = 5, depthshade = False)
+    ax.set_box_aspect(np.ptp(points, axis = 0), zoom = 1.25)
+    ax.set_axis_off()
+    if title is None:
+        title = f'Level {level}' if scale is None else f'Scale {scale}'
+    ax.set_title(title)
+
+def draw_stick_model(ax, points, colors, bond = 2.15, angle = 1.5):
+    # A molecule as a stick model, on the 2D axis ax: a bond between atoms
+    # closer than bond (angstrom), each
+    # connected molecule (a ring of the molecular examples) in its colour
+    # of colors, turned angle radians about the x axis, the far bonds drawn
+    # first.
+    points = np.asarray(points)
+    pairs = cKDTree(points).query_pairs(bond, output_type = 'ndarray')
+    bonds = coo_matrix((np.ones(len(pairs)), pairs.T), shape = (len(points),) * 2)
+    _, molecule = connected_components(bonds, directed = False)
+    p = points - points.mean(axis = 0)
+    c, s = np.cos(angle), np.sin(angle)
+    screen = np.column_stack([p[:, 0], -(p[:, 1] * c - p[:, 2] * s)])
+    depth = p[:, 1] * s + p[:, 2] * c
+    pairs = pairs[np.argsort(-depth[pairs].sum(axis = 1))]
+    ax.add_collection(LineCollection(
+        screen[pairs], linewidths = 1.6,
+        colors = [colors[molecule[a] % len(colors)] for a, _ in pairs],
+    ))
+    ax.autoscale()
+    ax.set_aspect('equal')
+    ax.axis('off')
+
 def draw_rips_complex(fig, ax, points, st, name = 'Rips complex', color = '#F54927'):
     # Point cloud (in color) plus the edges and triangles of the
-    # (integer-level) filtration st (from data_sets). A slider under ax
+    # (integer-level) filtration st (from filtrations). A slider under ax
     # picks the level: simplices added at that level are drawn in blue,
     # the ones from earlier levels in faded gray. Returns the slider,
     # which the caller must keep a reference to or it stops responding.
