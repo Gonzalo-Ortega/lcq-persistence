@@ -209,10 +209,10 @@ notebooks/
   getting_started.ipynb how to use the package, as in this README
   examples.ipynb        the examples, with their figures and barcodes
   run_tests.ipynb       runs the tests, and the checks against GAP
-  timings.ipynb         timings, and comparison tables against GAP's nq
+  timings.ipynb         timings of the examples, and of GAP's nq at every level
 figures/                the figures of the examples
 tests/                  pure Python tests
-validation/             checks and timings against GAP's nq (needs SageMath)
+validation/             checks against GAP's nq, and the reference pipeline (needs SageMath)
 ```
 
 ## Use of AI tools
