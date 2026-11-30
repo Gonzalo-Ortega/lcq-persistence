@@ -1,14 +1,20 @@
 """
-Barcodes of graded k[t]-module presentations, over Q:
+Barcodes of graded k[t]-module presentations, over k = Q (or F_p for
+graded_barcode):
 
     GradedSNF       graded Smith normal form (dense), with the basis changes
-    graded_barcode  the same bars by a sparse column reduction, much faster
+    graded_barcode  the same bars by a sparse column reduction, much faster,
+                    over Q or F_p
     matrix_columns  a dense GradedSNF matrix as graded_barcode's columns
 
 Run the file for the two examples of Skraba and Vejdemo-Johansson.
 """
 
 from fractions import Fraction
+
+from lcq_persistence.algorithms.persistent_nilpotent_quotients.integer_linalg import (
+    check_field,
+)
 
 
 class GradedSNF:
@@ -192,11 +198,13 @@ class GradedSNF:
         return bars
 
 
-def graded_barcode(row_degrees, col_degrees, columns):
+def graded_barcode(row_degrees, col_degrees, columns, p = 0):
     """
     Barcode of the graded k[t]-module with the given presentation, by the
     standard persistence column reduction on sparse columns: the same bars
     as GradedSNF(...).run(); .barcode(), sorted, without the dense matrix.
+    The field k is Q (p = 0) or F_p (p prime): the scalars are then read
+    modulo p.
 
     columns[j] = {row: c} holds the nonzero scalars of relation j, as in
     GradedSNF: the k[t]-coefficient is c * t^(col_degrees[j] - row_degree).
@@ -209,14 +217,18 @@ def graded_barcode(row_degrees, col_degrees, columns):
     presentations with tens of thousands of rows (a Rips filtration with
     one level per edge) take seconds, where GradedSNF does not finish.
     """
+    check_field(p)
     position = [0] * len(row_degrees)
-    for p, i in enumerate(sorted(range(len(row_degrees)),
+    for q, i in enumerate(sorted(range(len(row_degrees)),
                                  key = lambda i: (row_degrees[i], i))):
-        position[i] = p
+        position[i] = q
     reduced = {} # last row -> the reduced column ending there
     bars = []
     for j in sorted(range(len(col_degrees)), key = lambda j: (col_degrees[j], j)):
-        column = {i: Fraction(c) for i, c in columns[j].items() if c}
+        if p:
+            column = {i: c % p for i, c in columns[j].items() if c % p}
+        else:
+            column = {i: Fraction(c) for i, c in columns[j].items() if c}
         while column:
             last = max(column, key = position.__getitem__)
             other = reduced.get(last)
@@ -225,9 +237,14 @@ def graded_barcode(row_degrees, col_degrees, columns):
                 if col_degrees[j] > row_degrees[last]:
                     bars.append((row_degrees[last], col_degrees[j]))
                 break
-            factor = column[last] / other[last]
+            if p:
+                factor = column[last] * pow(other[last], -1, p) % p
+            else:
+                factor = column[last] / other[last]
             for i, c in other.items():
                 value = column.get(i, 0) - factor * c
+                if p:
+                    value %= p
                 if value:
                     column[i] = value
                 else:

@@ -1,0 +1,18 @@
+\begin{table}[htbp]
+    \centering
+    \small
+    \setlength{\tabcolsep}{0.35em}
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{@{}l r r r r r r r r @{}}
+        \hline
+         & cells & levels & class & restarts & closures & $h$ & update & recomputation \\
+        \hline
+        $X$ & 63\,496 & 3\,880 & 2 & 1 & 16 & 153 & 0.030 & 5.31 \\
+        $Y$ & 44\,262 & 2\,984 & 2 & 1 & 13 & 105 & 0.019 & 3.64 \\
+        $K$ & 99\,814 & 3\,801 & 3 & 0 & 5 & 91 & 0.023 & 5.90 \\
+        $P$ & 73\,225 & 2\,832 & 3 & 0 & 2 & 14 & 0.017 & 4.44 \\
+        \hline
+    \end{tabular}
+    \caption{Rips filtrations of point clouds, up to the class of the table: the number of restarts and normal closures of the incremental computation, the largest number $h$ of generators of a quotient system, and the times in seconds of the incremental update and of the recomputation of the nilpotent quotients from scratch at every level where critical cells enter (median of 5 runs).}
+    \label{tab:exp-rips}
+\end{table}

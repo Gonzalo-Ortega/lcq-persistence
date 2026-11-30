@@ -22,6 +22,10 @@ def generate_matching(X, same_level = False):
     # trivial in pi1 at every level, whichever vertex they end up
     # matched with.
     by_count = lambda cell: cell.count
+    # Any earlier matching is undone first: _reroot follows the pairs of
+    # the vertices, and stale pairs from an earlier run can form a cycle
+    # (an endless loop that fills the memory).
+    X.reset_matching()
 
     # (0, 1) pairs: a spanning forest of the 1-skeleton, built level by
     # level with union-find (Kruskal). An edge joining two components

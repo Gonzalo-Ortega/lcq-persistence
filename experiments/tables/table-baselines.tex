@@ -1,0 +1,27 @@
+\begin{table}[htbp]
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{0.3em}
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{@{}l r r r r r r r r r @{}}
+        \hline
+        & & & & \multicolumn{2}{c}{\texttt{lcq-persistence}} & \multicolumn{2}{c}{GAP} & \multicolumn{2}{c}{GAP, changes} \\
+        \cline{5-6} \cline{7-8} \cline{9-10}
+         & levels & class & \texttt{nq} calls & update & from scratch & build & \texttt{nq} & levels & \texttt{nq} \\
+        \hline
+        $X$ & 3\,880 & 2 & 3\,867 & 0.030 & 5.31 & 0.242 & 48.76 & 102 & 1.44 \\
+        $Y$ & 2\,984 & 2 & 2\,975 & 0.019 & 3.64 & 0.160 & 34.03 & 88 & 1.06 \\
+        $X$ & 2\,464 & 3 & 2\,464 & 0.015 & 2.38 & 0.132 & 26.58 & 55 & 0.635 \\
+        $Y$ & 1\,834 & 3 & 1\,834 & 0.011 & 1.69 & 0.092 & 18.47 & 32 & 0.335 \\
+        $T$ & 3\,810 & 3 & 3\,809 & 0.025 & 5.38 & 0.197 & 41.91 & 41 & 0.509 \\
+        $K$ & 3\,801 & 3 & 3\,799 & 0.023 & 5.90 & 0.193 & 43.01 & 32 & 0.399 \\
+        $P$ & 2\,832 & 3 & 2\,832 & 0.017 & 4.44 & 0.132 & 28.32 & 33 & 0.331 \\
+        Interlocked rings & 97 & 3 & 19 & 0.021 & 0.056 & 0.008 & 0.325 & 19 & 0.325 \\
+        Detached rings & 98 & 3 & 19 & 0.018 & 0.029 & 0.003 & 0.311 & 19 & 0.311 \\
+        Catenane & 289 & 3 & 81 & 0.086 & 0.117 & 0.023 & 1.13 & 81 & 1.13 \\
+        Detached catenane & 289 & 3 & 81 & 0.071 & 0.104 & 0.015 & 1.09 & 81 & 1.09 \\
+        \hline
+    \end{tabular}
+    \caption{The incremental update against two recomputations, in seconds: Nickel's algorithm of \texttt{lcq-persistence} from scratch, and GAP's \texttt{nq} (one session, the time to build the presentations apart), both at every level where critical cells enter, on the presentations of the same matching, freely and cyclically reduced, without the trivial and repeated relators. Neither computes the maps between the levels. GAP, changes: \texttt{nq} only at the levels where the reduced presentation changes.}
+    \label{tab:exp-baselines}
+\end{table}

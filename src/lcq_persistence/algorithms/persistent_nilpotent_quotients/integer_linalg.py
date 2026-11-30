@@ -244,6 +244,12 @@ def sparse_matrix(rows, ncols):
                         ncols)
 
 
+def check_field(p):
+    """Raises ValueError unless p is 0 (the field Q) or a prime (F_p)."""
+    if p and (p < 2 or any(p % d == 0 for d in range(2, int(p ** 0.5) + 1))):
+        raise ValueError(f'p must be 0 (for Q) or a prime (for F_p), not {p!r}')
+
+
 def matrix_rank(A, p = 0):
     """
     Rank over Q (p = 0) or over F_p, by Gaussian elimination on sparse

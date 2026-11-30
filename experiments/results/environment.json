@@ -1,0 +1,21 @@
+{
+ "experiment": "environment",
+ "date": "2026-11-30T17:58:39+00:00",
+ "environment": {
+  "cpu": "Intel(R) Core(TM) Ultra 5 245",
+  "cores": 14,
+  "memory_gb": 7.5,
+  "os": "Ubuntu 24.04.3 LTS (Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39)",
+  "python": "3.12.12",
+  "lcq_persistence": "0.2.0",
+  "numpy": "2.3.5",
+  "scipy": "1.16.3",
+  "gudhi": "3.11.0",
+  "commit": "8d8a660b8187-dirty",
+  "gap": "4.14.0",
+  "nq": "2.5.11"
+ },
+ "repeats": 5,
+ "seconds": 1.1804545909999433,
+ "runs": {}
+}

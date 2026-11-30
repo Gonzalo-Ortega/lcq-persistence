@@ -89,7 +89,13 @@ class C2CWComplex:
             self.insert(boundary=b, dimension=2, filtration=f)
 
         # Initialize matching
-        for (dim, (i, j), f) in matching_maps:
+        self.matching_maps = list(matching_maps)
+        self._apply_matching_maps()
+
+    def _apply_matching_maps(self):
+        # The pairs given to the constructor: (dim, (i, j), f) matches cell
+        # i of dimension dim with cell j of dimension dim + 1, at level f.
+        for (dim, (i, j), f) in self.matching_maps:
             self._update_max_filtration_level(f)
 
             cell_1 = self.cells_lists[dim][i]
@@ -104,6 +110,31 @@ class C2CWComplex:
             else:
                 self.filtration_matched_1_cells_with_2_cells[f].add(cell_1)
                 self.filtration_unmatched_1_cells[f].remove(cell_1)
+
+    def reset_matching(self):
+        """
+        Undoes the Morse matching and the words of the presentations: every
+        cell is critical again, as when the complex was built (but for the
+        pairs of matching_maps, if they were given). generate_matching
+        starts with it, so the pipeline can run any number of times on the
+        same complex (for instance over Q and then over F_p): matching
+        cells that are already matched would follow stale pairs, which can
+        form a cycle.
+        """
+        n = self.filtration_levels + 1
+        self.filtration_unmatched_2_cells = [set() for _ in range(n)]
+        self.filtration_unmatched_1_cells = [set() for _ in range(n)]
+        self.filtration_matched_1_cells_with_0_cells = [set() for _ in range(n)]
+        self.filtration_matched_1_cells_with_2_cells = [set() for _ in range(n)]
+        for cells in self.cells_lists:
+            for cell in cells:
+                cell.matched = None
+                cell.equivalence = cell.name
+                if cell.dim == 1:
+                    self.filtration_unmatched_1_cells[cell.filtration_level].add(cell)
+                elif cell.dim == 2:
+                    self.filtration_unmatched_2_cells[cell.filtration_level].add(cell)
+        self._apply_matching_maps()
 
     @classmethod
     def from_simplex_tree(cls, st, points = None):
@@ -295,31 +326,33 @@ class C2CWComplex:
                 print(*(cell.name for cell, _ in cell.boundary_cells))
 
     def nested_lcs_persistence(self, lcq_level = 2, verbose = False,
-                               print_timings = False):
-        # The LCS barcode of one layer: see
+                               print_timings = False, p = 0):
+        # The LCS barcode of one layer, over Q (p = 0) or F_p: see
         # lcs_pipelines.nested_lcs_persistence.
         return lcs_pipelines.nested_lcs_persistence(
             self, lcq_level = lcq_level, verbose = verbose,
-            print_timings = print_timings,
+            print_timings = print_timings, p = p,
         )
 
-    def lcs_barcodes(self, max_layer = 2, verbose = False, print_timings = False):
-        # LCS barcodes of layers 1, ..., max_layer, {layer: barcode}: see
-        # lcs_pipelines.lcs_barcodes.
+    def lcs_barcodes(self, max_layer = 2, verbose = False, print_timings = False,
+                     p = 0):
+        # LCS barcodes of layers 1, ..., max_layer, {layer: barcode}, over
+        # Q (p = 0) or F_p: see lcs_pipelines.lcs_barcodes.
         return lcs_pipelines.lcs_barcodes(
             self, max_layer = max_layer, verbose = verbose,
-            print_timings = print_timings,
+            print_timings = print_timings, p = p,
         )
 
     def plot_barcodes(self, max_layer = 2, barcodes = None, title = None,
-                      collapse = False):
+                      collapse = False, p = 0):
         """
         Plots the LCS barcodes of layers 1, ..., max_layer side by side, on
         the same axis: the filtration levels, or the scale of each level
         when self.scales is set. barcodes, as lcs_barcodes returns them,
         saves computing them again (its layers are then the ones drawn).
         collapse = True draws repeated bars once, labelled with their
-        number, for layers with many bars. Returns the matplotlib figure;
+        number, for layers with many bars. p (a prime) computes and labels
+        the barcodes over F_p instead of Q. Returns the matplotlib figure;
         in a script, show it with matplotlib.pyplot.show().
         """
         import matplotlib.pyplot as plt
@@ -327,15 +360,16 @@ class C2CWComplex:
         from lcq_persistence import plotting
 
         if barcodes is None:
-            barcodes = self.lcs_barcodes(max_layer = max_layer)
+            barcodes = self.lcs_barcodes(max_layer = max_layer, p = p)
         layers = sorted(barcodes)
         fig, axes = plt.subplots(1, len(layers), squeeze = False,
                                  figsize = (4.5 * len(layers), 3))
         options = {'collapse': collapse, 'scales': self.scales}
         if self.scale_label is not None:
             options['scale_label'] = self.scale_label
+        field = f' over $\\mathbf{{F}}_{{{p}}}$' if p else ''
         for ax, layer in zip(axes[0], layers):
-            plotting.draw_barcode(ax, barcodes[layer], f'LCQ{layer}',
+            plotting.draw_barcode(ax, barcodes[layer], f'LCQ{layer}{field}',
                                   self.filtration_levels + 1,
                                   legend_title = 'LCQ level', **options)
         if title is not None:

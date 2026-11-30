@@ -16,8 +16,10 @@ its barcodes:
     nested_lcs_persistence  the barcode of one layer
 
 Both return barcodes in GUDHI's format and keep the wall-clock time of each
-stage in X.timings. The C2CWComplex methods with the same names call these
-functions.
+stage in X.timings. The barcodes are over Q by default; with p = a prime,
+they are those of the layers tensored with F_p, which also see the p-torsion
+of the layers (as homology with coefficients in F_p sees the p-torsion of
+H_1). The C2CWComplex methods with the same names call these functions.
 """
 
 from time import perf_counter
@@ -44,30 +46,30 @@ def sort_barcode(barcode):
 
 
 def nested_lcs_persistence(X, lcq_level = 2, verbose = False,
-                           print_timings = False):
+                           print_timings = False, p = 0):
     """
     The barcode of the LCS layer gamma_k / gamma_{k+1} of X, k = lcq_level,
-    as [(k, (birth, death)), ...].
+    as [(k, (birth, death)), ...], over Q (p = 0) or F_p (p prime).
     """
     return nested_lcs_barcodes(
-        X, [lcq_level], verbose = verbose, print_timings = print_timings
+        X, [lcq_level], verbose = verbose, print_timings = print_timings, p = p
     )[lcq_level]
 
 
-def lcs_barcodes(X, max_layer = 2, verbose = False, print_timings = False):
+def lcs_barcodes(X, max_layer = 2, verbose = False, print_timings = False, p = 0):
     """
     The LCS barcodes of every layer 1, ..., max_layer, as a dict
-    {layer: barcode}. Matching, presentations and nilpotent quotients (of
-    class max_layer) are computed once for all layers; only the graded
-    barcode runs once per layer.
+    {layer: barcode}, over Q (p = 0) or F_p (p prime). Matching,
+    presentations and nilpotent quotients (of class max_layer) are computed
+    once for all layers; only the graded barcode runs once per layer.
     """
     return nested_lcs_barcodes(
         X, range(1, max_layer + 1), verbose = verbose,
-        print_timings = print_timings,
+        print_timings = print_timings, p = p,
     )
 
 
-def nested_lcs_barcodes(X, layers, verbose = False, print_timings = False):
+def nested_lcs_barcodes(X, layers, verbose = False, print_timings = False, p = 0):
     # The pipeline for the given layers, {layer: barcode}: one sweep of
     # persistent_lcs up to class max(layers) gives every layer.
     layers = list(layers)
@@ -91,7 +93,8 @@ def nested_lcs_barcodes(X, layers, verbose = False, print_timings = False):
     result = persistent_lcs(
         generators, relators, class_bound = max(layers), verbose = verbose
     )
-    modules = [result.graded_presentation(layer, sparse = True) for layer in layers]
+    modules = [result.graded_presentation(layer, sparse = True, p = p)
+               for layer in layers]
     X.timings['lcq'] = perf_counter() - start
 
     if verbose:
@@ -99,7 +102,7 @@ def nested_lcs_barcodes(X, layers, verbose = False, print_timings = False):
     start = perf_counter()
     barcodes = {}
     for layer, (row_degrees, col_degrees, columns, _, _) in zip(layers, modules):
-        bars = graded_barcode(row_degrees, col_degrees, columns)
+        bars = graded_barcode(row_degrees, col_degrees, columns, p = p)
         # Same format as GUDHI's st.persistence(), so its plotting
         # functions can be used: (layer, (birth, death)). The LCS module
         # counts levels from 1, the CW/simplex tree filtration from 0,

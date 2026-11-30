@@ -1,0 +1,29 @@
+\begin{table}[htbp]
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{0.3em}
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{@{}l l r r r r r r r l @{}}
+        \hline
+         & data & points & cells & levels & class & $h$ & GUDHI & \textbf{total} & layers at the last level \\
+        \hline
+        solomon\_molecule & COD 4128336 & 264 & 6\,065 & 175 & 3 & 204 & 0.012 & \textbf{0.077} & $\mathbb{Z}^{2},\ \mathbb{Z}/2,\ (\mathbb{Z}/2)^{2}$ \\
+        solomon\_detached & COD 4128336 & 264 & 6\,025 & 175 & 3 & 204 & 0.012 & \textbf{0.058} & $\mathbb{Z}^{2},\ \mathbb{Z},\ \mathbb{Z}^{2}$ \\
+        star\_of\_david\_molecule & COD 1551402 & 1\,033 & 39\,141 & 761 & 3 & 20 & 0.126 & \textbf{0.150} & $\mathbb{Z}^{2},\ \mathbb{Z}/3,\ (\mathbb{Z}/3)^{2}$ \\
+        star\_of\_david\_detached & COD 1551402 & 1\,033 & 40\,629 & 761 & 3 & 14 & 0.160 & \textbf{0.079} & $\mathbb{Z}^{2},\ \mathbb{Z},\ \mathbb{Z}^{2}$ \\
+        chainmail\_molecule & COD 1551478 & 6\,997 & 279\,885 & 488 & 3 & 646 & 1.15 & \textbf{2.37} & $\mathbb{Z}^{12},\ \mathbb{Z}^{66},\ \mathbb{Z}^{567}$ \\
+        chainmail\_detached & COD 1551478 & 6\,997 & 257\,489 & 530 & 3 & 650 & 0.772 & \textbf{1.29} & $\mathbb{Z}^{12},\ \mathbb{Z}^{66},\ \mathbb{Z}^{572}$ \\
+        hopf\_protein & PDB 2IBP & 8\,293 & 462\,665 & 3\,735 & 3 & 2 & 1.76 & \textbf{2.70} & $\mathbb{Z}^{2},\ 0,\ 0$ \\
+        hopf\_protein\_detached & PDB 2IBP & 8\,293 & 462\,105 & 3\,735 & 3 & 5 & 1.35 & \textbf{3.77} & $\mathbb{Z}^{2},\ \mathbb{Z},\ \mathbb{Z}^{2}$ \\
+        solomon\_protein & PDB 5A3L & 2\,260 & 117\,797 & 854 & 3 & 6 & 0.348 & \textbf{0.302} & $\mathbb{Z}^{2},\ \mathbb{Z}/2,\ (\mathbb{Z}/2)^{2}$ \\
+        solomon\_protein\_detached & PDB 5A3L & 2\,260 & 120\,717 & 854 & 3 & 10 & 0.516 & \textbf{0.338} & $\mathbb{Z}^{2},\ \mathbb{Z},\ \mathbb{Z}^{2}$ \\
+        roadmap\_dragon\_1000 & PH roadmap & 1\,000 & 273\,516 & 13\,724 & 2 & 861 & 0.085 & \textbf{1.93} & $0,\ 0$ \\
+        roadmap\_dragon\_2000 & PH roadmap & 2\,000 & 998\,360 & 37\,893 & 2 & 820 & 0.412 & \textbf{5.81} & $0,\ 0$ \\
+        roadmap\_klein\_bottle & PH roadmap & 900 & 999\,863 & 26\,207 & 2 & 861 & 0.343 & \textbf{6.74} & $\mathbb{Z},\ 0$ \\
+        roadmap\_random & PH roadmap & 1\,000 & 386\,980 & 19\,696 & 2 & 780 & 0.133 & \textbf{3.21} & $0,\ 0$ \\
+        roadmap\_vicsek & PH roadmap & 300 & 835\,507 & 7\,140 & 2 & 10 & 0.259 & \textbf{2.71} & $0,\ 0$ \\
+        \hline
+    \end{tabular}
+    \caption{The bigger examples, up to $\lcq_3$ (up to $\lcq_2$ for the Rips filtrations of the benchmark), one run each. GUDHI: persistent homology of the same filtration (of the complement of the balls, or of the Rips 2-skeleton). Total: the pipeline of \texttt{lcq-persistence} over $\QQ$, in seconds. The layers at the last level are given with their torsion.}
+    \label{tab:exp-bigger}
+\end{table}

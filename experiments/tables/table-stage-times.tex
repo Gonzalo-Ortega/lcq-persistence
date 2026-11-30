@@ -1,0 +1,26 @@
+\begin{table}[htbp]
+    \centering
+    \small
+    \setlength{\tabcolsep}{0.35em}
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{@{}l r r r r r r r r r r @{}}
+        \hline
+        & & & & \multicolumn{5}{c}{\texttt{lcq-persistence}} & \multicolumn{2}{c}{GAP} \\
+        \cline{5-9} \cline{10-11}
+         & cells & levels & GUDHI & matching & $\pi_1$ & update & barcodes & \textbf{total} & build & \texttt{nq} \\
+        \hline
+        Interlocked rings & 9\,581 & 97 & 0.022 & 0.010 & 0.006 & 0.021 & 0.001 & \textbf{0.038} & 0.008 & 0.325 \\
+        Detached rings & 9\,113 & 98 & 0.019 & 0.008 & 0.004 & 0.018 & 0.001 & \textbf{0.032} & 0.003 & 0.311 \\
+        Catenane & 5\,247 & 289 & 0.011 & 0.005 & 0.003 & 0.086 & 0.008 & \textbf{0.101} & 0.023 & 1.13 \\
+        Detached catenane & 5\,099 & 289 & 0.011 & 0.005 & 0.002 & 0.071 & 0.008 & \textbf{0.087} & 0.015 & 1.09 \\
+        \hline
+        Torus (CW) & 16 & 3 & -- &  &  &  &  & \textbf{${<}\,0.001$} & ${<}\,0.001$ & 0.020 \\
+        Wedge (CW) & 14 & 3 & -- &  &  &  &  & \textbf{${<}\,0.001$} & ${<}\,0.001$ & 0.019 \\
+        Unlink & 12 & 3 & -- &  &  &  &  & \textbf{${<}\,0.001$} & ${<}\,0.001$ & 0.031 \\
+        Chain & 26 & 3 & -- &  &  &  &  & \textbf{${<}\,0.001$} & ${<}\,0.001$ & 0.027 \\
+        Borromean & 50 & 3 & -- &  &  &  &  & \textbf{${<}\,0.001$} & 0.002 & 0.027 \\
+        \hline
+    \end{tabular}
+    \caption{Times of the molecular filtrations and of the small examples, in seconds, up to $\lcq_3$. \texttt{lcq-persistence}: the stages of the pipeline over $\QQ$ (for the small examples, only the total), median of 5 runs. GUDHI: persistent homology of the complement of the union of balls (by Alexander duality, on the alpha complex). GAP: \texttt{nq} from scratch at every level where critical cells enter, on the presentations of the same matching, with the time to build them apart (one run).}
+    \label{tab:exp-stage-times}
+\end{table}

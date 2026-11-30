@@ -1,0 +1,21 @@
+\begin{table}[htbp]
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{0.3em}
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{@{}l r r r r r r r r r r r r r @{}}
+        \hline
+         & scale & cells & levels & class & restarts & closures & unchanged & $h$ & matching & $\pi_1$ & update & barcodes & scratch \\
+        \hline
+        $X$ & 45 & 63\,496 & 3\,880 & 2 & 1 & 16 & 3\,862 & 153 & 0.054 & 0.064 & 0.030 & 0.009 & 5.31 \\
+        $Y$ & 45 & 44\,262 & 2\,984 & 2 & 1 & 13 & 2\,969 & 105 & 0.039 & 0.043 & 0.019 & 0.005 & 3.64 \\
+        $X$ & 54 & 63\,496 & 2\,464 & 3 & 0 & 4 & 2\,459 & 55 & 0.054 & 0.115 & 0.015 & 0.002 & 2.38 \\
+        $Y$ & 54 & 44\,262 & 1\,834 & 3 & 1 & 2 & 1\,830 & 30 & 0.039 & 0.134 & 0.011 & 0.002 & 1.69 \\
+        $T$ & 54 & 100\,391 & 3\,810 & 3 & 0 & 5 & 3\,804 & 91 & 0.095 & 0.120 & 0.025 & 0.004 & 5.38 \\
+        $K$ & 54 & 99\,814 & 3\,801 & 3 & 0 & 5 & 3\,795 & 91 & 0.091 & 0.128 & 0.023 & 0.004 & 5.90 \\
+        $P$ & 54 & 73\,225 & 2\,832 & 3 & 0 & 2 & 2\,829 & 14 & 0.066 & 0.080 & 0.017 & 0.002 & 4.44 \\
+        \hline
+    \end{tabular}
+    \caption{All the Rips filtrations: the first scale, the numbers of restarts, normal closures and unchanged levels, and the time in seconds of every stage: the matching, the nested presentations of $\pi_1$, the incremental update, the barcodes over $\QQ$ and the recomputation from scratch (median of 5 runs).}
+    \label{tab:exp-rips-all}
+\end{table}

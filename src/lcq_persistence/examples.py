@@ -16,10 +16,19 @@ plot them with X.plot_barcodes(max_layer = 3):
                              Borromean rings from the unlink
     torus_rips, wedge_rips   Rips filtrations of point clouds on a torus
                              and on S^2 v S^1 v S^1
+    klein_bottle_rips, rp2_wedge_rips
+                             Rips filtrations of point clouds on a Klein
+                             bottle (in R^4) and on S^1 v RP^2 (in R^5):
+                             the 2-torsion of their layers shows in the
+                             barcodes over F_2 (X.lcs_barcodes(p = 2))
     borromean_molecule, detached_rings
                              complements of the union of balls around the
                              atoms of the molecular Borromean rings (COD
                              1566755), and of the same rings pulled apart
+    catenane_molecule, detached_catenane
+                             the same for a [2]catenane, two rings linked
+                             once (COD 1566753): only LCQ2 tells it from
+                             the rings pulled apart
 
 The Rips and molecular examples keep the scale (edge length or radius) of
 each level in X.scales, which X.plot_barcodes puts on the x-axis, and their
@@ -142,30 +151,70 @@ def borromean_complement():
 # Rips filtrations of point clouds
 # ---------------------------------------------------------------------
 
-def torus_rips():
+def torus_rips(n_points = 350, min_scale = 45, max_scale = 66):
     """
-    The Rips filtration of 350 random points on a torus (radii 100 and 40),
-    from scale 45 to 66 with one level per edge length (3880 levels). LCQ1
-    ends with two infinite bars, as H_1, but no LCQ2 bar is infinite: the
-    commutator dies when the torus closes, at scale 57.78. X.scales holds
-    the scale of each level.
+    The Rips filtration of n_points random points on a torus (radii 100
+    and 40), from scale min_scale to max_scale with one level per edge
+    length. By default 350 points from 45 to 66 (3880 levels): LCQ1 ends
+    with two infinite bars, as H_1, but no LCQ2 bar is infinite: the
+    commutator dies when the torus closes, at scale 57.78. With n_points =
+    400, its points have the angles of klein_bottle_rips(), and from 54 to
+    68 (3810 levels) LCQ1, LCQ2 and LCQ3 have 6, 15 and 70 bars, with 2, 0
+    and 0 infinite ones, over every field. X.scales holds the scale of each
+    level.
     """
-    return _rips(_torus_point_cloud(n_points = 350, R = 100, r = 40, seed = 0))
+    return _rips(_torus_point_cloud(n_points = n_points, R = 100, r = 40, seed = 0),
+                 min_scale, max_scale)
 
 
-def wedge_rips():
+def wedge_rips(min_scale = 45, max_scale = 66):
     """
     The Rips filtration of S^2 v S^1 v S^1: 300 random points on a sphere
     of radius 100, and 20 noisy points on each of two circles of radius 50
-    that touch it, from scale 45 to 66 with one level per edge length (2984
-    levels). LCQ1 ends with two infinite bars, as for torus_rips(), but one
-    LCQ2 bar is infinite: the commutator of the two circles. X.scales holds
-    the scale of each level.
+    that touch it, from scale min_scale to max_scale with one level per
+    edge length (from 45 to 66 by default: 2984 levels). LCQ1 ends with two
+    infinite bars, as for torus_rips(), but one LCQ2 bar is infinite: the
+    commutator of the two circles. X.scales holds the scale of each level.
     """
     return _rips(_sphere_wedge_point_cloud(
         n_sphere_points = 300, n_circle_points = 20, R = 100, circle_radius = 50,
         noise = 8, seed = 0,
-    ))
+    ), min_scale, max_scale)
+
+
+def klein_bottle_rips(n_points = 400, min_scale = 54, max_scale = 68):
+    """
+    The Rips filtration of n_points random points on a Klein bottle in
+    R^4 (radii 100 and 40, the tube turning half a turn in the last two
+    coordinates around the core circle), from scale min_scale to max_scale
+    with one level per edge length. By default 400 points from 54 to 68
+    (3801 levels): the angles of the points of torus_rips(n_points = 400),
+    and over Q the same bars (6, 15 and 70 in LCQ1, LCQ2 and LCQ3) but
+    fewer infinite ones: 1, 0 and 0, as H_1 = Z + Z/2 has rank 1. Over F_2
+    (X.lcs_barcodes(p = 2)) 2, 1 and 1 bars are infinite: the layers of the
+    Klein bottle group are Z + Z/2, Z/2, Z/2, ... X.scales holds the scale
+    of each level, X.points the points (in R^4).
+    """
+    return _rips(_klein_bottle_point_cloud(n_points = n_points, R = 100, r = 40,
+                                           seed = 0),
+                 min_scale, max_scale)
+
+
+def rp2_wedge_rips(n_points = 300, min_scale = 54, max_scale = 68):
+    """
+    The Rips filtration of S^1 v RP^2 in R^5: n_points random points on
+    RP^2 (the image of the unit sphere by (x, y, z) -> 100 (xy, xz, y^2 -
+    z^2, 2yz), in R^4), and a circle of radius 50 of 24 evenly spaced
+    points, in the plane of the third and fifth coordinates, through one of
+    them. From scale min_scale to max_scale with one level per edge length:
+    by default 324 points from 54 to 68 (2832 levels). Its group Z * Z/2
+    has the layers Z + Z/2, Z/2 and (Z/2)^2: over Q, LCQ1, LCQ2 and LCQ3
+    have 3, 3 and 8 bars, 1, 0 and 0 of them infinite, and over F_2
+    (X.lcs_barcodes(p = 2)) 2, 1 and 2. X.scales holds the scale of each
+    level, X.points the points (in R^5).
+    """
+    return _rips(_rp2_wedge_point_cloud(n_points = n_points, seed = 0),
+                 min_scale, max_scale)
 
 
 # ---------------------------------------------------------------------
@@ -195,6 +244,33 @@ def detached_rings():
     return _ball_complement(_molecular_rings_point_cloud(1566755, 3, spread = 40))
 
 
+def catenane_molecule():
+    """
+    The complement of the union of balls of radius r around the 232 heavy
+    atoms of a [2]catenane, two interlocked Rh_4 metallarectangles (COD
+    1566753, from the same paper as borromean_molecule: Chem. Sci. 2022,
+    doi 10.1039/D2SC00437B), as r shrinks from 1.75 to 1.47 angstrom, with
+    one level per alpha value (289 levels). At the last levels the balls
+    form two solid tori around the rings, linked once (a Hopf link, whose
+    group Z^2 is abelian): LCQ1, LCQ2 and LCQ3 end with 2, 0 and 0
+    infinite bars. X.scales holds the radius of each level.
+    """
+    return _ball_complement(_molecular_rings_point_cloud(1566753, 2),
+                            max_radius = 1.75)
+
+
+def detached_catenane():
+    """
+    The rings of catenane_molecule(), pulled apart (the second one moved 40
+    angstrom along the x axis): a 2-component unlink, with the same number
+    of levels (289). Its complement has the same persistent homology and
+    LCQ1 as catenane_molecule(), bar for bar, but its group is free, and
+    LCQ2 and LCQ3 end with 1 and 2 infinite bars instead of 0 and 0.
+    """
+    return _ball_complement(_molecular_rings_point_cloud(1566753, 2, spread = 40),
+                            max_radius = 1.75)
+
+
 # ---------------------------------------------------------------------
 # Data and helpers
 # ---------------------------------------------------------------------
@@ -205,7 +281,7 @@ def detached_rings():
 # level; and the Wirtinger relators of the finest link's group, in its
 # generators f_1, f_2, ... (i for f_i and -i for its inverse). Both as
 # HAP's KnotGroup(PureCubicalKnot(coords)) computes them (GAP 4.14, HAP
-# 1.75: validation/test_against_gap.py checks them). HAP names the
+# 1.75: tests/gap/test_against_gap.py checks them). HAP names the
 # generators of each coarser link a prefix of the finer one's, so each
 # level kills (caps) the generators that drop out: the meridians of the
 # removed components.
@@ -251,13 +327,13 @@ def _link_complement(name):
     return C2CWComplex.from_presentation(n_generators[0], words, caps)
 
 
-def _rips(points):
-    # The Rips filtration of the examples: by scale, from 45 (where the
-    # clouds are already connected) to 66, one level per edge length,
-    # 2-skeleton.
+def _rips(points, min_scale, max_scale):
+    # The Rips filtration of the examples: by scale, from min_scale (where
+    # the clouds are already connected; everything shorter is at level 0)
+    # to max_scale, one level per edge length, 2-skeleton.
     st, scales = rips_simplex_tree(
-        points, rips_type = 'traditional', min_edge_length = 45,
-        max_edge_length = 66, n_levels = None, max_dimension = 2,
+        points, rips_type = 'traditional', min_edge_length = min_scale,
+        max_edge_length = max_scale, n_levels = None, max_dimension = 2,
         return_scales = True,
     )
     X = C2CWComplex.from_simplex_tree(st, points)
@@ -265,12 +341,13 @@ def _rips(points):
     return X
 
 
-def _ball_complement(points):
+def _ball_complement(points, max_radius = 1.62, min_radius = 1.47):
     # The complement of the union of balls around the atoms of the
-    # molecular examples: radius from 1.62 down to 1.47 angstrom, one level
-    # per alpha value.
+    # molecular examples: radius from max_radius down to min_radius
+    # angstrom (1.62 to 1.47 for the Borromean rings), one level per alpha
+    # value.
     cells, radii = alpha_complement_filtration(
-        points, max_radius = 1.62, min_radius = 1.47, n_levels = None,
+        points, max_radius = max_radius, min_radius = min_radius, n_levels = None,
         return_scales = True,
     )
     X = C2CWComplex(*cells)
@@ -321,6 +398,51 @@ def _sphere_wedge_point_cloud(n_sphere_points = 100, n_circle_points = 20,
         circles.append(circle + rng.uniform(-noise / 2, noise / 2, circle.shape))
 
     return np.vstack([sphere] + circles)
+
+
+def _klein_bottle_point_cloud(n_points = 400, R = 100, r = 40, seed = 0):
+    # n_points random points on a Klein bottle in R^4: the angles u, v of
+    # _torus_point_cloud (the same ones for the same seed), with the tube
+    # coordinate r sin(v) turning in the last two coordinates by half the
+    # angle u, so that it comes back reversed after a turn around the core
+    # circle.
+    rng = np.random.default_rng(seed)
+    u = rng.uniform(0, 2 * np.pi, n_points)
+    v = rng.uniform(0, 2 * np.pi, n_points)
+
+    return np.column_stack((
+        (R + r * np.cos(v)) * np.cos(u),
+        (R + r * np.cos(v)) * np.sin(u),
+        r * np.sin(v) * np.cos(u / 2),
+        r * np.sin(v) * np.sin(u / 2),
+    ))
+
+
+def _rp2_wedge_point_cloud(n_points = 300, n_circle_points = 24, scale = 100,
+                           circle_radius = 50, noise = 0, seed = 0):
+    # S^1 v RP^2 in R^5. RP^2: n_points random points of the unit sphere
+    # (normalized Gaussian vectors), mapped by (x, y, z) -> scale (xy, xz,
+    # y^2 - z^2, 2yz), an embedding of RP^2 in R^4 (the last coordinate is
+    # 0). The circle: n_circle_points evenly spaced points (plus Gaussian
+    # noise of standard deviation noise) of radius circle_radius, in the
+    # plane of the third and fifth coordinates, through the image (0, 0,
+    # scale, 0, 0) of (0, 1, 0): it touches RP^2 there. That point comes
+    # once, after the points of RP^2, and the circle points after it.
+    rng = np.random.default_rng(seed)
+    sphere = rng.normal(size = (n_points, 3))
+    sphere /= np.linalg.norm(sphere, axis = 1)[:, None]
+    x, y, z = sphere.T
+    rp2 = scale * np.column_stack((x * y, x * z, y * y - z * z, 2 * y * z,
+                                   np.zeros(n_points)))
+
+    t = np.linspace(0, 2 * np.pi, n_circle_points, endpoint = False)[1:]
+    circle = np.zeros((n_circle_points - 1, 5))
+    circle[:, 2] = scale + circle_radius * (1 - np.cos(t))
+    circle[:, 4] = circle_radius * np.sin(t)
+    if noise:
+        circle += rng.normal(scale = noise, size = circle.shape)
+    base = np.array([[0, 0, scale, 0, 0.0]])
+    return np.vstack([rp2, base, circle])
 
 
 # Covalent radii (Cordero et al., Dalton Trans. 2008, 2832), in angstrom,

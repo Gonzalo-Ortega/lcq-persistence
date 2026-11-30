@@ -8,6 +8,7 @@ from time import perf_counter
 
 from .integer_linalg import (
     SparseMatrix,
+    check_field,
     is_identity,
     matrix_rank,
     smith_form,
@@ -110,6 +111,45 @@ def layer_map(weights, images, k, source, target):
     return SparseMatrix(rows, len(target.generators))
 
 
+def barcode_from_maps(dims, matrices, p = 0):
+    """
+    Barcode of the persistence module over Q (p = 0) or F_p with the
+    dimensions dims[t] and the maps matrices[t]: level t -> t + 1 (as
+    PersistentLCS.field_maps returns them), from its rank invariant: a
+    sorted list of (birth, death), degrees 1..T, death = inf.
+
+    Only the levels where the module changes count: the first one and
+    every level whose map from the previous one is not the identity. The
+    ranks are those of the composite maps between them, so the thousands
+    of unchanged levels of a fine filtration cost nothing.
+    """
+    T = len(dims)
+    kept = [0] + [t + 1 for t in range(T - 1)
+                  if not (dims[t] == dims[t + 1] and matrices[t].is_identity())]
+    m = len(kept)
+    rank = {}
+    for i in range(m):
+        rank[i, i] = dims[kept[i]]
+        M = None
+        for j in range(i + 1, m):
+            # kept[j - 1] -> kept[j]: identities, then the map into kept[j]
+            step = matrices[kept[j] - 1]
+            M = step if M is None else M @ step
+            if p:
+                M = SparseMatrix([{c: x % p for c, x in row.items() if x % p}
+                                  for row in M.rows], M.ncols)
+            rank[i, j] = matrix_rank(M.rows, p)
+            if rank[i, j] == 0:
+                break
+    r = lambda i, j: rank.get((i, j), 0) if 0 <= i and j < m else 0
+    bars = []
+    for b in range(m):
+        for d in range(b + 1, m + 1):
+            count = r(b, d - 1) - r(b, d) - r(b - 1, d - 1) + r(b - 1, d)
+            bars += [(kept[b] + 1, kept[d] + 1 if d < m else INF)] * count
+    return sorted(bars)
+
+
 class PersistentLCS:
     """
     Result of persistent_lcs. For levels t = 0, ..., T-1 and layers
@@ -179,6 +219,7 @@ class PersistentLCS:
         levels share their layer, so their maps are one shared identity.
         """
         self._check_layer(k)
+        check_field(p)
         bases, basis_of, identities = [], {}, {}
         for levels in self.layers:
             if id(levels[k]) not in basis_of:
@@ -208,40 +249,25 @@ class PersistentLCS:
     def barcode(self, k, p = 0):
         """
         Barcode of layer k over Q (p = 0) or F_p from the rank invariant:
-        a sorted list of (birth, death), degrees 1..T, death = inf.
+        a sorted list of (birth, death), degrees 1..T, death = inf. It
+        does not use graded_presentation, so it checks graded_barcode. See
+        barcode_from_maps.
         """
-        dims, matrices = self.field_maps(k, p)
-        T = len(dims)
-        rank = {}
-        for i in range(T):
-            rank[i, i] = dims[i]
-            M = None
-            for j in range(i + 1, T):
-                M = matrices[j - 1] if M is None else M @ matrices[j - 1]
-                if p:
-                    M = SparseMatrix([{c: x % p for c, x in row.items() if x % p}
-                                      for row in M.rows], M.ncols)
-                rank[i, j] = matrix_rank(M.rows, p)
-                if rank[i, j] == 0:
-                    break
-        r = lambda i, j: rank.get((i, j), 0) if 0 <= i and j < T else 0
-        bars = []
-        for b in range(T):
-            for d in range(b + 1, T + 1):
-                count = r(b, d - 1) - r(b, d) - r(b - 1, d - 1) + r(b - 1, d)
-                bars += [(b + 1, d + 1 if d < T else INF)] * count
-        return sorted(bars)
+        return barcode_from_maps(*self.field_maps(k, p), p)
 
-    def graded_presentation(self, k, sparse = False):
+    def graded_presentation(self, k, sparse = False, p = 0):
         """
-        Graded k[t]-module presentation of layer k over Q, ready for
-        GradedSNF(row_degrees, col_degrees, matrix, row_labels, col_labels):
-        a generator at degree t+1 for every free Smith generator of
-        L_k(G_t), and a relation at degree t+2 for every generator e of a
-        level t < T-1: t*e - (image of e in the next level). With sparse =
-        True, the matrix is replaced by its columns, as dicts row ->
-        coefficient, for graded_smith_normal_form.graded_barcode (large
-        layers have tens of thousands of rows and columns).
+        Graded k[t]-module presentation of layer k over k = Q (p = 0) or
+        F_p, ready for GradedSNF(row_degrees, col_degrees, matrix,
+        row_labels, col_labels) over Q: a generator at degree t+1 for every
+        basis element of L_k(G_t) (x) k (field_maps), and a relation at
+        degree t+2 for every generator e of a level t < T-1: t*e - (image
+        of e in the next level). With sparse = True, the matrix is replaced
+        by its columns, as dicts row -> coefficient, for
+        graded_smith_normal_form.graded_barcode (large layers have tens of
+        thousands of rows and columns), which also reduces over F_p:
+        graded_barcode(..., p = p). Over F_p the coefficients are reduced
+        modulo p.
 
         Only the levels where the layer changes are kept: the first one and
         every level whose map from the previous one is not an isomorphism.
@@ -252,11 +278,11 @@ class PersistentLCS:
         every level is such a run, and the presentation stays as small as
         the number of changes instead of growing with the number of levels.
         """
-        dims, matrices = self.field_maps(k, 0)
+        dims, matrices = self.field_maps(k, p)
         T = len(dims)
         square_identity = lambda t: dims[t] == dims[t + 1] and matrices[t].is_identity()
         iso = lambda t: square_identity(t) or (
-            dims[t] == dims[t + 1] and matrix_rank(matrices[t].rows) == dims[t]
+            dims[t] == dims[t + 1] and matrix_rank(matrices[t].rows, p) == dims[t]
         )
         kept = [0] + [t + 1 for t in range(T - 1) if not iso(t)]
         row_degrees, row_labels, row_index = [], [], {}
@@ -276,7 +302,10 @@ class PersistentLCS:
                 col_labels.append(f'r(t={t + 1},{j + 1})')
                 column = {row_index[t, j]: 1}
                 for i, c in M.rows[j].items():
-                    column[row_index[s, i]] = -c
+                    if p:
+                        c %= p
+                    if c:
+                        column[row_index[s, i]] = -c % p if p else -c
                 columns.append(column)
         if sparse:
             return row_degrees, col_degrees, columns, row_labels, col_labels

@@ -192,11 +192,12 @@ def draw_complex(ax, X, scale = None, level = None, color = '#ED333B', title = N
     # vertices, edges and (faint) 2-cells, from the coordinates of its
     # 0-cells, X.points (as the Rips examples and from_simplex_tree(st,
     # points) keep them). The level is level, or the last one whose scale
-    # (X.scales) is at most scale, or the last level.
+    # (X.scales) is at most scale, or the last level. Points in more than
+    # three dimensions are drawn by their first three coordinates.
     if X.points is None or len(X.points) != len(X.cells_lists[0]):
         raise ValueError('X.points must hold the coordinates of the 0-cells: build '
                          'X with from_simplex_tree(st, points)')
-    points = np.asarray(X.points)
+    points = np.asarray(X.points)[:, :3]
     if level is None:
         level = (X.filtration_levels if scale is None
                  else int(np.searchsorted(X.scales, scale, side = 'right')) - 1)

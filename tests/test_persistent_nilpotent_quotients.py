@@ -15,7 +15,7 @@ Tests for persistent_nilpotent_quotients, in pure Python:
   3. The integer linear algebra (HNF and Smith normal form) against the
      determinantal divisors, and GradedSNF against PersistentLCS.barcode.
 
-validation/test_against_gap.py checks the same examples and random
+tests/gap/test_against_gap.py checks the same examples and random
 filtrations against GAP's nq. Run with
 
     python3 tests/test_persistent_nilpotent_quotients.py [--quick]
@@ -31,7 +31,10 @@ from fractions import Fraction
 from itertools import combinations
 from math import gcd
 
-from lcq_persistence.algorithms.graded_smith_normal_form import GradedSNF
+from lcq_persistence.algorithms.graded_smith_normal_form import (
+    GradedSNF,
+    graded_barcode,
+)
 from lcq_persistence.algorithms.persistent_nilpotent_quotients import (
     HermiteNormalForm,
     clean_relators,
@@ -91,6 +94,51 @@ EXAMPLE_C = (
     [['x', 'y'], [], ['z'], [], []],
     [[], [comm(X, Y) * 2], [X + Y + inv(Z)], [Z * 4], [Z * 2]],
 )
+
+# Two-level filtrations (the generators at level 0, the relators at level 1)
+# and their barcodes, in levels from 0: [0, 1) dies at level 1. For each:
+# (generators, relators), the barcodes of layers 1, 2 and 3 over Q, and
+# {p: the layers whose barcodes over F_p differ}. The Klein bottle and
+# Z * Z/2 = pi_1(S^1 v RP^2) have the same LCQ1 and LCQ2 over every field,
+# but over F_2 the layer Z/2 of the Klein bottle group and (Z/2)^2 of
+# Z * Z/2 differ in LCQ3.
+A, B = [('a', 1)], [('b', 1)]
+SMALL_FILTRATIONS = {
+    'free': (
+        ([['x', 'y'], []], [[], []]),
+        {1: [(0, INF)] * 2, 2: [(0, INF)], 3: [(0, INF)] * 2}, {},
+    ),
+    'heisenberg': (
+        ([['x', 'y'], []], [[], [comm(X, Y, X), comm(X, Y, Y)]]),
+        {1: [(0, INF)] * 2, 2: [(0, INF)], 3: [(0, 1)] * 2}, {},
+    ),
+    'torus': (
+        ([['a', 'b'], []], [[], [A + B + inv(A) + inv(B)]]),
+        {1: [(0, INF)] * 2, 2: [(0, 1)], 3: [(0, 1)] * 2}, {},
+    ),
+    'klein bottle': (
+        ([['a', 'b'], []], [[], [A + B + A + inv(B)]]),
+        {1: [(0, 1), (0, INF)], 2: [(0, 1)], 3: [(0, 1)] * 2},
+        {2: {1: [(0, INF)] * 2, 2: [(0, INF)], 3: [(0, 1), (0, INF)]}},
+    ),
+    'Z * Z/2': (
+        ([['x', 'y'], []], [[], [Y * 2]]),
+        {1: [(0, 1), (0, INF)], 2: [(0, 1)], 3: [(0, 1)] * 2},
+        {2: {1: [(0, INF)] * 2, 2: [(0, INF)], 3: [(0, INF)] * 2}},
+    ),
+}
+
+
+def small_barcodes(name, p, degrees = True):
+    """{layer: sorted barcode} of SMALL_FILTRATIONS[name] over Q (p = 0)
+    or F_p, in degrees 1, 2, ... (as PersistentLCS.barcode) or, with
+    degrees = False, in levels from 0."""
+    _, bars, by_field = SMALL_FILTRATIONS[name]
+    bars = {**bars, **by_field.get(p, {})}
+    shift = 1 if degrees else 0
+    return {k: sorted((b + shift, d + shift) for b, d in v) for k, v in bars.items()}
+
+
 LAYERS_A = [
     [[0, 0], [0], [0, 0]], [[2, 0], [2], [2]], [[2, 0], [2], [2]],
     [[2, 6], [2], [2]], [[2, 6]],
@@ -543,7 +591,10 @@ def test_examples_barcodes():
 
 
 def test_graded_presentation():
-    # GradedSNF on graded_presentation gives the rational barcode.
+    # GradedSNF on graded_presentation gives the rational barcode, and
+    # graded_barcode on the sparse one the barcode over Q, F_2 and F_3 (the
+    # rank invariant of PersistentLCS.barcode, checked against
+    # module_barcode in the other tests).
     rng = random.Random(3)
     cases = [EXAMPLE_A, EXAMPLE_B, EXAMPLE_C]
     cases += [random_filtration(rng, 6) for _ in range(20)]
@@ -554,6 +605,26 @@ def test_graded_presentation():
             snf.run()
             bars = sorted(snf.barcode())
             assert bars == result.barcode(k), (generators, relators, k)
+            for p in (0, 2, 3):
+                rows, cols, columns, _, _ = result.graded_presentation(
+                    k, sparse = True, p = p)
+                assert graded_barcode(rows, cols, columns, p = p) \
+                    == result.barcode(k, p), (generators, relators, k, p)
+
+
+def test_small_filtrations():
+    # The barcodes of SMALL_FILTRATIONS over Q, F_2 and F_3: the rank
+    # invariant, the independent module_barcode and graded_barcode.
+    for name, (filtration, _, _) in SMALL_FILTRATIONS.items():
+        result = persistent_lcs(*filtration, 3)
+        for p in (0, 2, 3):
+            expected = small_barcodes(name, p)
+            for k in (1, 2, 3):
+                assert result.barcode(k, p) == expected[k], (name, p, k)
+                assert module_barcode(*own_module(result, k), p) == expected[k]
+                rows, cols, columns, _, _ = result.graded_presentation(
+                    k, sparse = True, p = p)
+                assert graded_barcode(rows, cols, columns, p = p) == expected[k]
 
 
 def test_input_errors():
@@ -569,6 +640,16 @@ def test_input_errors():
         pass
     else:
         raise AssertionError('a generator entering twice was accepted')
+    result = persistent_lcs(*EXAMPLE_A, 2)
+    for p in (1, 4, -2):
+        for call in (lambda p = p: result.barcode(1, p),
+                     lambda p = p: graded_barcode([1], [2], [{0: 1}], p = p)):
+            try:
+                call()
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(f'the field F_{p} was accepted')
 
 
 # ---------------------------------------------------------------------
@@ -675,6 +756,7 @@ TESTS = [
     test_example_C,
     test_examples_barcodes,
     test_graded_presentation,
+    test_small_filtrations,
     test_input_errors,
     test_random_presentations,
     test_random_filtrations,
