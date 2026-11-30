@@ -1,6 +1,5 @@
 """
-Quotient systems, Nickel's nilpotent quotient algorithm, and its relative
-version for free products with free groups (free_extension).
+Quotient systems and Nickel's nilpotent quotient algorithm.
 """
 
 from itertools import compress, islice
@@ -97,19 +96,13 @@ def abelian_start(letters, relators):
     return QuotientSystem(pc, sigma, trees, list(letters), defs)
 
 
-def _consistency_rows(cover, n, c, tail_start = None, new = None):
+def _consistency_rows(cover, n, c):
     """
-    Rows of relations between the tails of the covering (generators
-    tail_start, ..., default n) from the weighted consistency checks
-    (Nickel's thesis, Thm 5.2.6) on the generators 0, ..., n-1. With new (one
-    bool per generator < n), only the checks involving a new generator are
-    made: the relative layer step, where the others hold already.
+    Rows of relations between the tails of the covering (generators n, ...)
+    from the weighted consistency checks (Nickel's thesis, Thm 5.2.6).
     """
     w, m = cover.weights, cover.rel_orders
     N = cover.n
-    tail_start = n if tail_start is None else tail_start
-    involved = (lambda *gens: True) if new is None else \
-        (lambda *gens: any(new[g] for g in gens))
     rows = []
 
     def gen(i, e = 1):
@@ -124,10 +117,9 @@ def _consistency_rows(cover, n, c, tail_start = None, new = None):
 
     def check(x, y): # one pass in C over the difference
         diff = list(map(sub, x, y))
-        if any(islice(diff, tail_start)):
+        if any(islice(diff, n)):
             raise AssertionError('the quotient to extend is not consistent')
-        row = {k - tail_start: diff[k]
-               for k in compress(range(tail_start, N), islice(diff, tail_start, None))}
+        row = {k - n: diff[k] for k in compress(range(n, N), islice(diff, n, None))}
         if row:
             rows.append(row)
 
@@ -138,16 +130,12 @@ def _consistency_rows(cover, n, c, tail_start = None, new = None):
             for k in range(j + 1, n):
                 if w[i] + w[j] + w[k] > c + 1:
                     break
-                if not involved(i, j, k):
-                    continue
                 x = gen(k) # a_k (a_j a_i)
                 cover.mul_word(x, product(j, i))
                 y = gen(k) # (a_k a_j) a_i
                 cover.mul_gen(y, j, 1)
                 cover.mul_gen(y, i, 1)
                 check(x, y)
-            if not involved(i, j):
-                continue
             if m[j]:
                 x = cover.dense(cover.power[j]) # (a_j^m) a_i
                 cover.mul_gen(x, i, 1)
@@ -165,7 +153,7 @@ def _consistency_rows(cover, n, c, tail_start = None, new = None):
                 cover.mul_gen(y, i, -1)
                 cover.mul_gen(y, i, 1)
                 check(gen(j), y)
-        if m[i] and 2 * w[i] <= c + 1 and involved(i):
+        if m[i] and 2 * w[i] <= c + 1:
             x = gen(i) # a_i (a_i^m)
             cover.mul_word(x, cover.power[i])
             y = cover.dense(cover.power[i]) # (a_i^m) a_i
@@ -326,184 +314,3 @@ def nilpotent_quotient(letters, relators, class_bound, record = None):
             break # every higher layer is trivial
     return qs
 
-
-def _relative_layer_step(P, old_trees, cur, pos, new, definitions, trees, c):
-    """
-    One relative layer step of free_extension: from cur, a consistent
-    presentation of nq_c(Q * F) with Q = P (old generators at pos[i], the
-    others new, new[p] says which; old_trees are the trees of P), to
-    nq_{c+1}(Q * F). The old generators
-    of weight c+1 are appended with the relations of P, which hold exactly
-    (Lemma 4 of the notes), so only the relations that involve a new
-    generator get tails, only the consistency checks that involve a new
-    generator are made, and there are no relators. Updates pos and
-    definitions in place; returns the new presentation, new and trees.
-    """
-    n, w, m = cur.n, cur.weights, cur.rel_orders
-    old_next = [i for i in range(P.n) if P.weights[i] == c + 1]
-    for idx, i in enumerate(old_next):
-        pos[i] = n + idx
-    n_old = n + len(old_next) # the tails start here
-
-    # 1. Tails, for the relations that involve a new generator.
-    tails = []
-    for p in range(n):
-        if new[p] and m[p]:
-            tails.append((POW, ('power', p)))
-    for p in range(n):
-        for q in range(p + 1, n):
-            if w[p] + w[q] > c + 1:
-                break
-            if not (new[p] or new[q]):
-                continue
-            if (p, q) not in definitions:
-                kind = CONJ if w[p] > 1 else NEW if w[q] == c else POW
-                tails.append((kind, ('conj', p, q)))
-            if not m[p]:
-                tails.append((CONJ, ('iconj', p, q)))
-    tails.sort(key = lambda tail: tail[0])
-    T = len(tails)
-
-    cover = PcPresentation(w + [c + 1] * (len(old_next) + T),
-                           m + [P.rel_orders[i] for i in old_next] + [0] * T, c + 1)
-
-    # The old relations: those of P, without the generators of weight > c+1
-    # (they lie in gamma_{c+2}), at the new positions.
-    def old_word(word):
-        return tuple((pos[k], e) for k, e in word if P.weights[k] <= c + 1)
-
-    for i, p in pos.items():
-        if P.rel_orders[i]:
-            cover.power[p] = old_word(P.power[i])
-        for table, cover_table in ((P.conj[i], cover.conj[p]),
-                                   (P.iconj[i], cover.iconj[p])):
-            for j, word in table.items():
-                if P.weights[i] + P.weights[j] <= c + 1:
-                    value = old_word(word)
-                    if value != ((pos[j], 1),):
-                        cover_table[pos[j]] = value
-    # The new relations, from cur, with their tails.
-    for p in range(n):
-        if new[p] and m[p]:
-            cover.power[p] = cur.power[p]
-        for table, cover_table in ((cur.conj[p], cover.conj[p]),
-                                   (cur.iconj[p], cover.iconj[p])):
-            for q, word in table.items():
-                if new[p] or new[q]:
-                    cover_table[q] = word
-    for k, (_, relation) in enumerate(tails):
-        tail = ((n_old + k, 1),)
-        if relation[0] == 'power':
-            cover.power[relation[1]] = cover.power[relation[1]] + tail
-        else:
-            _, p, q = relation
-            table = cover.conj[p] if relation[0] == 'conj' else cover.iconj[p]
-            table[q] = (table.get(q) or ((q, 1),)) + tail
-
-    # 2. Consistency, on the checks involving a new generator; the
-    # differences can only be in the tails (an old part would contradict
-    # the retraction z -> 1 onto Q).
-    H = HermiteNormalForm()
-    for row in _consistency_rows(cover, n, c, tail_start = n_old, new = new):
-        H.insert(row)
-    H.reduce_above()
-
-    # 3. Elimination, as in class_step (no relators: Q * F is presented by
-    # the relations of P, which hold).
-    survivors = [k for k in range(T) if H.pivot(k) != 1]
-    for k in survivors:
-        if tails[k][0] != NEW:
-            raise AssertionError(f'surviving tail {tails[k]} is not of kind NEW')
-    s = len(survivors)
-    position = {k: n_old + idx for idx, k in enumerate(survivors)}
-    Q = PcPresentation(cover.weights[:n_old] + [c + 1] * s,
-                       cover.rel_orders[:n_old] + [H.pivot(k) for k in survivors],
-                       c + 1)
-
-    def tail_value(k): # -(rest of the row of k), as a word in the survivors
-        x = [0] * Q.n
-        for col, v in H.rows[k].items():
-            if col != k:
-                Q.mul_gen(x, position[col], -v)
-        return Q.sparse(x)
-
-    for k in reversed(survivors):
-        if H.pivot(k):
-            Q.power[position[k]] = tail_value(k)
-    values = [((position[k], 1),) if k in position else tail_value(k)
-              for k in range(T)]
-
-    def substitute(word):
-        if not word or word[-1][0] < n_old: # no tail: nothing to do
-            return word
-        x = [0] * Q.n
-        for g, e in word:
-            if g < n_old:
-                x[g] = e
-            else:
-                for h, f in values[g - n_old]:
-                    Q.mul_gen(x, h, e * f)
-        return Q.sparse(x)
-
-    for p in range(n_old):
-        if cover.rel_orders[p]:
-            Q.power[p] = substitute(cover.power[p])
-        for table, new_table in ((cover.conj[p], Q.conj[p]),
-                                 (cover.iconj[p], Q.iconj[p])):
-            for q, word in table.items():
-                value = substitute(word)
-                if value != ((q, 1),):
-                    new_table[q] = value
-    trees = trees + [None] * (len(old_next) + s)
-    for i in old_next:
-        trees[pos[i]] = old_trees[i]
-    for k in survivors:
-        _, p, q = tails[k][1]
-        definitions.add((p, q))
-        trees[position[k]] = ('c', trees[q], trees[p])
-    return Q, new[:n] + [False] * len(old_next) + [True] * s, trees
-
-
-def free_extension(qs, free_letters, class_bound):
-    """
-    nq_C(Q * F(free_letters)) for Q = qs.pc, keeping the pc presentation of
-    Q: its generators, weights and relations stay as they are (Q embeds, by
-    the retraction z -> 1), and relative layer steps compute only the new
-    generators, the commutators involving the free letters. Every weight
-    lists the old generators first, in their order, then the new ones.
-    The result is the same group as compressed_restart(qs, free_letters,
-    [], C), whose cost is that of the whole of nq_C(Q * F). Its attribute
-    embedding[i] is the index of the old generator a_i.
-    """
-    P = qs.pc
-    pos = {} # old generator -> its index in the extension
-    weights, rel_orders, new, trees = [], [], [], []
-    for i in range(P.n):
-        if P.weights[i] == 1:
-            pos[i] = len(weights)
-            weights.append(1)
-            rel_orders.append(P.rel_orders[i])
-            new.append(False)
-            trees.append(qs.trees[i])
-    first_free = len(weights)
-    for z in free_letters:
-        weights.append(1)
-        rel_orders.append(0)
-        new.append(True)
-        trees.append(('x', z))
-    # nq_1(Q * F) = nq_1(Q) + Z^f: the weight-1 part of the power relations
-    cur = PcPresentation(weights, rel_orders, 1)
-    for i, p in pos.items():
-        if P.rel_orders[i]:
-            cur.power[p] = tuple((pos[k], e) for k, e in P.power[i]
-                                 if P.weights[k] == 1)
-    definitions = set() # (p, q): a_q^a_p defines a new generator
-    for c in range(1, class_bound):
-        cur, new, trees = _relative_layer_step(P, qs.trees, cur, pos, new,
-                                               definitions, trees, c)
-    sigma = {x: tuple((pos[k], e) for k, e in word) for x, word in qs.sigma.items()}
-    for idx, z in enumerate(free_letters):
-        sigma[z] = ((first_free + idx, 1),)
-    extension = QuotientSystem(cur, sigma, trees, list(qs.letters) + list(free_letters))
-    extension.embedding = [pos[i] for i in range(P.n)]
-    return extension

@@ -28,6 +28,6 @@ Modules:
 from lcq_persistence.c2cw_complex import C2CWComplex
 from lcq_persistence.lcs_pipelines import lcs_barcodes, nested_lcs_persistence
 
-__version__ = '0.1.0'
+__version__ = '0.2.0'
 
 __all__ = ['C2CWComplex', 'lcs_barcodes', 'nested_lcs_persistence']

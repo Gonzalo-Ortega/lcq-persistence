@@ -9,8 +9,9 @@ Tests for persistent_nilpotent_quotients, in pure Python:
   2. Random presentations and random nested filtrations: every quotient is
      a consistent pc presentation in which the relators are trivial, the
      barcodes over Q, F_2 and F_3 agree with an independent computation
-     from the ranks of the layer maps, and the two ways of adding free
-     generators (free_extension and the compressed restart) agree.
+     from the ranks of the layer maps, and the levels with free new
+     generators (compressed restarts) agree with Nickel's algorithm run
+     from scratch.
   3. The integer linear algebra (HNF and Smith normal form) against the
      determinantal divisors, and GradedSNF against PersistentLCS.barcode.
 
@@ -35,7 +36,6 @@ from lcq_persistence.algorithms.persistent_nilpotent_quotients import (
     HermiteNormalForm,
     clean_relators,
     compressed_restart,
-    free_extension,
     invert_word,
     layer,
     nilpotent_quotient,
@@ -604,11 +604,12 @@ def test_random_filtrations():
 
 
 def test_restarts():
-    # Filtrations with free generators midway, with both ways of adding
-    # them, free_extension (the default) and the compressed restart: the
-    # same layers and barcodes.
+    # Filtrations with free generators midway, which are compressed
+    # restarts: consistent quotients, the layers of Nickel's algorithm run
+    # from scratch on every level, and the barcodes against the ranks of the
+    # layer maps.
     rng = random.Random(12)
-    counts = {'extension': 0, 'restart': 0}
+    restarts = 0
     for _ in range(15 if QUICK else 40):
         letters = ['x0', 'x1']
         generators = [list(letters), ['x2'], [], ['x3'], []]
@@ -619,32 +620,28 @@ def test_restarts():
             [comm([('x3', 1)], [('x0', 1)]) * 2],
             [random_relator(rng, letters + ['x2', 'x3'])],
         ]
-        results = []
-        for method, kind in (('extend', 'extension'), ('restart', 'restart')):
-            result = persistent_lcs(generators, relators, 3, keep_quotients = True,
-                                    free_generators = method)
-            counts[kind] += result.steps.count(kind)
-            rels = []
-            for t in range(5):
-                rels += relators[t]
-                check_quotient(result, t, rels)
-            results.append(result)
-        extended, restarted = results
+        result = persistent_lcs(generators, relators, 3, keep_quotients = True)
+        restarts += result.steps.count('restart')
+        all_letters, rels = [], []
         for t in range(5):
-            assert extended.lower_central_factors(t) == \
-                restarted.lower_central_factors(t), (generators, relators, t)
+            all_letters += generators[t]
+            rels += relators[t]
+            check_quotient(result, t, rels)
+            scratch = nilpotent_quotient(all_letters, clean_relators(rels), 3)
+            assert result.lower_central_factors(t) == layer_factors(scratch, 3), \
+                (generators, relators, t)
         for k in (1, 2, 3):
             for p in (0, 2):
-                assert extended.barcode(k, p) == restarted.barcode(k, p), \
-                    (generators, relators, k, p)
-    assert counts['extension'] > 0 and counts['restart'] > 0, counts
+                assert result.barcode(k, p) == module_barcode(
+                    *own_module(result, k), p), (generators, relators, k, p)
+    assert restarts > 0
 
 
-def test_free_extension():
-    # free_extension(Q, free letters) against compressed_restart, for
+def test_free_generators():
+    # A level with free new generators and no relators, Q * F: the
+    # compressed restart against Nickel's algorithm run from scratch, for
     # random Q (with torsion, or trivial) and one or two free letters,
-    # classes 1 to 4. The pc presentation of Q is kept: same weights,
-    # relative orders and relations, at embedding[i].
+    # classes 1 to 4.
     rng = random.Random(13)
     for C in (1, 2, 3, 4):
         for _ in range(8 if QUICK else 25):
@@ -655,25 +652,14 @@ def test_free_extension():
                                        for _ in range(rng.randint(0, 3))])
             free = [f'z{i}' for i in range(rng.randint(1, 2))]
             qs = nilpotent_quotient(letters, rels, C)
-            ext = free_extension(qs, free, C)
             restart = compressed_restart(qs, free, [], C)
-            assert layer_factors(ext, C) == layer_factors(restart, C), \
+            scratch = nilpotent_quotient(letters + free, rels, C)
+            assert layer_factors(restart, C) == layer_factors(scratch, C), \
                 (letters, rels, free, C)
-            if ext.pc.n <= 40:
-                assert not ext.pc.consistency_defects(), (letters, rels, free, C)
+            if restart.pc.n <= 40:
+                assert not restart.pc.consistency_defects(), (letters, rels, free, C)
             for r in rels:
-                assert not ext.evaluate(r), (letters, rels, r)
-            P, Q, pos = qs.pc, ext.pc, ext.embedding
-            assert pos == sorted(pos)
-            for i in range(P.n):
-                assert (Q.weights[pos[i]], Q.rel_orders[pos[i]]) == \
-                    (P.weights[i], P.rel_orders[i])
-                assert Q.power[pos[i]] == tuple((pos[k], e) for k, e in P.power[i])
-                for j in range(i + 1, P.n):
-                    for old, new in ((P.conj[i], Q.conj[pos[i]]),
-                                     (P.iconj[i], Q.iconj[pos[i]])):
-                        assert new.get(pos[j]) == (
-                            tuple((pos[k], e) for k, e in old[j]) if j in old else None)
+                assert not restart.evaluate(r), (letters, rels, r)
 
 
 # ---------------------------------------------------------------------
@@ -693,7 +679,7 @@ TESTS = [
     test_random_presentations,
     test_random_filtrations,
     test_restarts,
-    test_free_extension,
+    test_free_generators,
 ]
 
 

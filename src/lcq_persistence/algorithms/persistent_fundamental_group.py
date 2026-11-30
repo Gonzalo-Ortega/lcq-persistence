@@ -35,12 +35,14 @@ def nested_filtrated_presentations(X, fil = None, verbose = False):
 
     Each relator is final at the level where it enters: the 1-cells of
     its boundary, and the 2-cells they are matched with, all enter at
-    that level or before, so later levels never rewrite it.
+    that level or before, so later levels never rewrite it. Relators are
+    freely reduced (see _reduced_word).
     """
     generators, relators = [], []
     if fil is None:
         fil = X.filtration_levels
     by_count = lambda cell: cell.count
+    words = {} # count of a solved 1-cell -> its reduced word
 
     for f in range(fil + 1):
         for cell in X.filtration_matched_1_cells_with_0_cells[f]:
@@ -60,7 +62,7 @@ def nested_filtrated_presentations(X, fil = None, verbose = False):
             for cell in sorted(X.filtration_unmatched_1_cells[f], key = by_count)
         ])
         relators.append([
-            list(_iter_flatten(cell.boundary_cells))
+            _reduced_word(cell.boundary_cells, words)
             for cell in sorted(X.filtration_unmatched_2_cells[f], key = by_count)
         ])
 
@@ -77,7 +79,7 @@ def _solve_matched_1_cell(cell):
     # A 1-cell matched with a 2-cell is solved from the 2-cell's
     # boundary word w1 * cell^sign * w2 = 1, so cell = (w1^-1 w2^-1)^sign.
     # Its equivalence becomes that word, still written in Cells, which
-    # _iter_flatten expands once every cell in it is settled.
+    # _cell_word expands, reduced, once every cell in it is settled.
     boundary_gens = cell.matched.boundary_cells[:]
     idx = next(
         (i for i, gen in enumerate(boundary_gens)
@@ -94,26 +96,68 @@ def _solve_matched_1_cell(cell):
             cell.equivalence = _invert_word(x)
 
 
-def _invert_word(word):
-    return [(g, -eps) for g, eps in reversed(word)]
+def _reduced_word(word, words):
+    # The word in cells ((cell, sign) pairs) as a freely reduced word in
+    # the names of the critical 1-cells: each solved 1-cell is replaced by
+    # its own reduced word, kept in words (count -> word) and computed once.
+    # words can be shared between calls while no equivalence in it changes.
+    # Expanding the words as they are and reducing only at the end can blow
+    # up: the word of a solved 1-cell contains other solved 1-cells, so
+    # along the long gradient paths of a large complex the expansion grows
+    # exponentially (10^11 letters for the relators of a 120 000-cell ball
+    # complement), while the reduced words stay short. Free reduction is
+    # confluent, so the relators are the reductions of the expanded words,
+    # whatever the order.
+    out = []
+    for cell, sign in word:
+        piece = _cell_word(cell, words)
+        _append_reduced(out, piece if sign == 1 else _invert_word(piece))
+    return out
 
 
-def _iter_flatten(lst):
-    stack = [iter(lst)]
+def _cell_word(cell, words):
+    # The reduced word of a 1-cell: its name if it is critical, empty if it
+    # is matched with a 0-cell, and the reduced expansion of its
+    # equivalence if it is solved from a 2-cell. Solved cells are
+    # evaluated in post-order with an explicit stack (the gradient paths
+    # can be longer than Python's recursion limit); the matching is
+    # acyclic, so this ends.
+    equivalence = getattr(cell, 'equivalence', cell)
+    if not isinstance(equivalence, list):
+        return [] if equivalence == '1' else [(equivalence, 1)]
+    stack = [cell]
     while stack:
-        try:
-            item, orientation = next(stack[-1])
-        except StopIteration:
+        top = stack[-1]
+        if top.count in words:
             stack.pop()
             continue
-        try:
-            eq = item.equivalence
-            if isinstance(eq, list):
-                sub = eq if orientation == 1 else _invert_word(eq)
-                stack.append(iter(sub))
+        missing = [face for face, _ in top.equivalence
+                   if isinstance(getattr(face, 'equivalence', None), list)
+                   and face.count not in words]
+        if missing:
+            stack.extend(missing)
+            continue
+        out = []
+        for face, sign in top.equivalence:
+            value = getattr(face, 'equivalence', face)
+            if isinstance(value, list):
+                piece = words[face.count]
             else:
-                if eq != '1':
-                    yield (eq, orientation)
-        except AttributeError:
-            if item != '1':
-                yield (item, orientation)
+                piece = [] if value == '1' else [(value, 1)]
+            _append_reduced(out, piece if sign == 1 else _invert_word(piece))
+        words[top.count] = out
+        stack.pop()
+    return words[cell.count]
+
+
+def _append_reduced(out, piece):
+    # Appends the letters of piece to the reduced word out, cancelling.
+    for letter, sign in piece:
+        if out and out[-1][0] == letter and out[-1][1] == -sign:
+            out.pop()
+        else:
+            out.append((letter, sign))
+
+
+def _invert_word(word):
+    return [(g, -eps) for g, eps in reversed(word)]

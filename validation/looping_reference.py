@@ -35,7 +35,7 @@ from lcq_persistence.algorithms.graded_smith_normal_form import (
     matrix_columns,
 )
 from lcq_persistence.algorithms.persistent_fundamental_group import (
-    _iter_flatten,
+    _reduced_word,
     _solve_matched_1_cell,
 )
 from lcq_persistence.lcs_pipelines import sort_barcode
@@ -192,9 +192,13 @@ def filtrated_fundamental_group_with_images(X, fil = None, verbose = False):
         # that flattened down to a bare generator name at an earlier
         # level would otherwise be stuck with that name forever, even
         # after that generator itself gets eliminated at a later
-        # level -- _iter_flatten can't recurse back through a plain
-        # string, only through a live Cell's .equivalence.
-        R = [list(_iter_flatten(item)) for item in R_raw]
+        # level -- _reduced_word can't recurse back through a plain
+        # string, only through a live Cell's .equivalence. For the same
+        # reason the reduced words of the solved cells are kept for this
+        # level only: in this matching a later level can solve a cell
+        # that this level's words still name.
+        words = {}
+        R = [_reduced_word(item, words) for item in R_raw]
 
         order = sorted(S, key = lambda c: c.count)
         F = FreeGroup(names=[c.name for c in order])
@@ -220,7 +224,7 @@ def filtrated_fundamental_group_with_images(X, fil = None, verbose = False):
                     # word fresh, now that ALL of this level's
                     # eliminations are settled, so it resolves only to
                     # names still live in this level's free_gens.
-                    word = list(_iter_flatten(cell.equivalence))
+                    word = _reduced_word(cell.equivalence, words)
                     if word:
                         free_word = prod(
                             free_gens[n]**Integer(sign) for n, sign in word

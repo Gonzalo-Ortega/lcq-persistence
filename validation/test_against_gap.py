@@ -37,7 +37,6 @@ from lcq_persistence.algorithms.persistent_nilpotent_quotients import (
     HermiteNormalForm,
     clean_relators,
     compressed_restart,
-    free_extension,
     nilpotent_quotient,
     persistent_lcs,
     smith_form,
@@ -265,10 +264,9 @@ def test_random_filtrations():
 
 
 def test_restarts():
-    # Filtrations with free generators midway, with both ways of adding
-    # them: free_extension (the default) and the compressed restart.
+    # Filtrations with free generators midway: the compressed restart.
     rng = random.Random(12)
-    counts = {'extension': 0, 'restart': 0}
+    restarts = 0
     for _ in range(15 if QUICK else 40):
         letters = ['x0', 'x1']
         generators = [list(letters), ['x2'], [], ['x3'], []]
@@ -280,29 +278,25 @@ def test_restarts():
             [random_relator(rng, letters + ['x2', 'x3'])],
         ]
         gap = gap_layer_modules(generators, relators, 3)
-        for method, kind in (('extend', 'extension'), ('restart', 'restart')):
-            result = persistent_lcs(generators, relators, 3, keep_quotients = True,
-                                    free_generators = method)
-            counts[kind] += result.steps.count(kind)
-            all_letters, rels = [], []
-            for t in range(5):
-                all_letters += generators[t]
-                rels += relators[t]
-                expected = gap_lower_central_factors(
-                    ref.gap_group(all_letters, rels), 3)
-                assert result.lower_central_factors(t) == expected, (method, t)
-                check_quotient(result, t, rels)
-            for k in (1, 2, 3):
-                for p in (0, 2):
-                    assert result.barcode(k, p) == gap_barcode(gap, k, p), \
-                        (method, k, p)
-    assert counts['extension'] > 0 and counts['restart'] > 0, counts
+        result = persistent_lcs(generators, relators, 3, keep_quotients = True)
+        restarts += result.steps.count('restart')
+        all_letters, rels = [], []
+        for t in range(5):
+            all_letters += generators[t]
+            rels += relators[t]
+            expected = gap_lower_central_factors(ref.gap_group(all_letters, rels), 3)
+            assert result.lower_central_factors(t) == expected, t
+            check_quotient(result, t, rels)
+        for k in (1, 2, 3):
+            for p in (0, 2):
+                assert result.barcode(k, p) == gap_barcode(gap, k, p), (k, p)
+    assert restarts > 0
 
 
-def test_free_extension():
-    # free_extension(Q, free letters) against GAP (nq_C of Q * F), for
-    # random Q (with torsion, or trivial) and one or two free letters,
-    # classes 1 to 4.
+def test_free_generators():
+    # A level with free new generators and no relators: the compressed
+    # restart against GAP (nq_C of Q * F), for random Q (with torsion, or
+    # trivial) and one or two free letters, classes 1 to 4.
     rng = random.Random(13)
     for C in (1, 2, 3, 4):
         for _ in range(8 if QUICK else 25):
@@ -313,11 +307,9 @@ def test_free_extension():
                                        for _ in range(rng.randint(0, 3))])
             free = [f'z{i}' for i in range(rng.randint(1, 2))]
             qs = nilpotent_quotient(letters, rels, C)
-            ext = free_extension(qs, free, C)
             restart = compressed_restart(qs, free, [], C)
             expected = gap_lower_central_factors(ref.gap_group(letters + free, rels), C)
-            assert layer_factors(ext, C) == layer_factors(restart, C) == expected, \
-                (letters, rels, free, C)
+            assert layer_factors(restart, C) == expected, (letters, rels, free, C)
 
 
 # ---------------------------------------------------------------------
@@ -424,7 +416,7 @@ TESTS = [
     test_random_presentations,
     test_random_filtrations,
     test_restarts,
-    test_free_extension,
+    test_free_generators,
     test_matchings_match_digraph,
     test_nested_presentations,
     test_pipeline_barcodes,

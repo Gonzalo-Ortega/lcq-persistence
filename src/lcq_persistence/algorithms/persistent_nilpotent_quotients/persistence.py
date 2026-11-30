@@ -121,7 +121,7 @@ class PersistentLCS:
                        an unchanged level shares layers[t] and has the
                        identity
         steps[t]       how level t was computed: 'full', 'unchanged',
-                       'closure', 'extension' or 'restart'
+                       'closure' or 'restart'
         quotients[t]   the QuotientSystem of level t (keep_quotients = True)
 
     Barcodes and graded presentations use degrees 1, ..., T for the levels,
@@ -288,7 +288,7 @@ class PersistentLCS:
 
 
 def persistent_lcs(generators, relators, class_bound, keep_quotients = False,
-                   verbose = False, free_generators = 'extend'):
+                   verbose = False):
     """
     Persistent LCS layers gamma_k / gamma_{k+1}, k = 1..class_bound, of a
     nested filtration of presentations:
@@ -300,9 +300,7 @@ def persistent_lcs(generators, relators, class_bound, keep_quotients = False,
 
     so level t presents G_t = < generators[0..t] | relators[0..t] >, and the
     maps G_t -> G_{t+1} are induced by the identity on the generators.
-    free_generators says how a level with free new generators and no
-    relators left is computed ('extend': free_extension, or 'restart':
-    compressed_restart; see updates.update). Returns a PersistentLCS.
+    Returns a PersistentLCS.
     """
     if len(generators) != len(relators):
         raise ValueError('generators and relators need one entry per level')
@@ -339,8 +337,7 @@ def persistent_lcs(generators, relators, class_bound, keep_quotients = False,
         if qs is None:
             new, kind = nilpotent_quotient(new_letters, words, class_bound), 'full'
         else:
-            new, kind = update(qs, new_letters, words, class_bound,
-                               free_generators)
+            new, kind = update(qs, new_letters, words, class_bound)
         if kind == 'unchanged':
             # The same pc presentation: the same layers, and identity maps.
             # Most levels of a fine filtration are unchanged, and with
@@ -351,7 +348,7 @@ def persistent_lcs(generators, relators, class_bound, keep_quotients = False,
         else:
             levels = {k: layer(new, k) for k in range(1, class_bound + 1)}
             if qs is not None:
-                # known directly after an extension or a quotient
+                # known directly after a quotient (a restart evaluates the trees)
                 images = getattr(new, 'images', None) or generator_images(qs, new)
                 previous = result.layers[-1]
                 result.maps.append({

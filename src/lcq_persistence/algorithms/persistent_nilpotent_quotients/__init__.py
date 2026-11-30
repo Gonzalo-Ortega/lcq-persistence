@@ -12,13 +12,10 @@ class-C quotient Q_t = G_t / gamma_{C+1} G_t and updates it level by level:
                          noncommutative Gauss elimination), then quotient
     new generators       eliminated by Tietze moves when a new relator
                          solves them. If some are left, they are genuinely
-                         free: the free extension computes Q_t * F by
-                         relative layer steps that keep the pc presentation
-                         of Q_t and only build the commutators involving the
-                         new generators; the relators left are then a
-                         normal closure. (The compressed restart, Nickel's
-                         algorithm on the pc relations of Q_t plus the new
-                         generators and relators, is kept as an option.)
+                         free, and the level is a compressed restart:
+                         Nickel's algorithm on the pc relations of Q_t
+                         (a presentation whose size depends only on Q_t),
+                         the new generators and the relators left
 
 Input: a nested filtration of presentations, as the generators and relators
 that enter at each level (C2CWComplex.nested_filtrated_presentations returns
@@ -77,7 +74,6 @@ from .quotient_system import (
     QuotientSystem,
     abelian_start,
     class_step,
-    free_extension,
     nilpotent_quotient,
 )
 from .updates import (
@@ -101,8 +97,8 @@ __all__ = [
     'CONJ', 'IMG', 'INF', 'NEW', 'POW',
     'HermiteNormalForm', 'Layer', 'PcPresentation', 'PersistentLCS', 'QuotientSystem',
     'abelian_start', 'class_step', 'clean_relators', 'commutator_word',
-    'compressed_restart', 'cyclically_reduce', 'ext_gcd', 'free_extension',
-    'free_reduce', 'generator_images', 'invert_word', 'is_identity', 'layer',
+    'compressed_restart', 'cyclically_reduce', 'ext_gcd', 'free_reduce',
+    'generator_images', 'invert_word', 'is_identity', 'layer',
     'layer_map', 'matrix_product', 'matrix_rank', 'nilpotent_quotient',
     'normal_closure', 'pc_relators', 'persistent_lcs', 'persistent_lcs_module',
     'quotient', 'smith_form', 'steps_from_presentations', 'substitute',

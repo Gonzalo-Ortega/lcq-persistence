@@ -1,14 +1,14 @@
 """
-One filtration step on a quotient system: normal closure, quotient, Tietze
-moves, and free extensions (quotient_system.free_extension) or compressed
-restarts for the free new generators.
+One filtration step on a quotient system: normal closure and quotient for
+the new relators, Tietze moves, and compressed restarts for the free new
+generators.
 """
 
 from itertools import compress, count, islice
 
 from .integer_linalg import ext_gcd
 from .pc_presentation import PcPresentation
-from .quotient_system import QuotientSystem, free_extension, nilpotent_quotient
+from .quotient_system import QuotientSystem, nilpotent_quotient
 from .words import (
     clean_relators,
     commutator_word,
@@ -266,38 +266,22 @@ def compressed_restart(qs, free_letters, relators, class_bound):
     return new
 
 
-def update(qs, new_letters, relators, class_bound, free_generators = 'extend'):
+def update(qs, new_letters, relators, class_bound):
     """
     One filtration step: returns (qs', kind), qs' a quotient system of the
     presentation with the new letters and relators, and kind one of
-    'unchanged', 'closure' (relators only, after Tietze moves), 'extension'
-    or 'restart'. When new letters are left free after the Tietze moves:
 
-        'extension'   no relator is left either (G_{t+1} = G_t * F) and
-                      free_generators = 'extend', the default:
-                      free_extension, which keeps the pc presentation of Q_t
-        'restart'     some relators are left, or free_generators =
-                      'restart': compressed_restart, Nickel's algorithm on
-                      the whole new quotient with the relators
-
-    With relators left, Nickel's algorithm kills at class 1 what they kill,
-    while extending and then taking a normal closure builds it first: on
-    the 5-level Rips filtration of the torus grid, 2-10 times slower than
-    the restart. In fine filtrations (one level per edge) free letters come
-    without relators, since a triangle contains its new edge once and the
-    Tietze moves solve it.
+        'unchanged'   the new relators are already trivial in Q_t
+        'closure'     no new letter is left free after the Tietze moves:
+                      Q_{t+1} is the quotient of Q_t by the normal closure
+                      of the relators
+        'restart'     some new letters are left free: compressed_restart,
+                      Nickel's algorithm on the pc relations of Q_t, the
+                      free letters and the relators left
     """
-    if free_generators not in ('extend', 'restart'):
-        raise ValueError(f"free_generators must be 'extend' or 'restart', "
-                         f"not {free_generators!r}")
     eliminations, relators, free = tietze_eliminate(new_letters, relators)
-    if free and (relators or free_generators == 'restart'):
+    if free:
         new, kind = compressed_restart(qs, free, relators, class_bound), 'restart'
-    elif free:
-        new, kind = free_extension(qs, free, class_bound), 'extension'
-        # images of the old pc generators, for the layer maps (a restart
-        # loses them: generator_images evaluates the trees instead)
-        new.images = [((p, 1),) for p in new.embedding]
     else:
         S = normal_closure(qs, [qs.evaluate(r) for r in relators])
         if S:
