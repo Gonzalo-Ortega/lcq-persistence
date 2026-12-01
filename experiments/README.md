@@ -168,3 +168,9 @@ The files in `results/` come from an Intel Core Ultra 5 245 (14 cores,
 SciPy 1.16.3, GUDHI 3.11.0, GAP 4.14.0 and nq 2.5.11. Every result file
 records them, with the commit of the code. The tables made from them are in
 `tables/tables.md`, and the checks in `results/checks.md`.
+
+The commit that these files record, `8d8a660b8187-dirty`, was a working copy
+with uncommitted changes, and is not in the history. Running
+`run_experiments.py all` again with version 0.2.0 gives the same results
+except for the timings: the same cells, levels, steps, layers and barcodes,
+and the same checks pass. `gap.json` was not run again.
