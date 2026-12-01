@@ -195,7 +195,8 @@ repository" button gives the reference, from
 [CITATION.cff](https://github.com/Gonzalo-Ortega/lcq-persistence/blob/main/CITATION.cff).
 The DOI [10.5281/zenodo.24474871](https://doi.org/10.5281/zenodo.24474871)
 cites all versions, and each release also has its own DOI on Zenodo:
-version 0.1.0 is [10.5281/zenodo.24474872](https://doi.org/10.5281/zenodo.24474872).
+version 0.2.0 is [10.5281/zenodo.24723574](https://doi.org/10.5281/zenodo.24723574),
+and version 0.1.0 is [10.5281/zenodo.24474872](https://doi.org/10.5281/zenodo.24474872).
 
 ## License
 
