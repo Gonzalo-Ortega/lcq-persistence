@@ -25,9 +25,6 @@ Issues = "https://github.com/Gonzalo-Ortega/lcq-persistence/issues"
 [tool.setuptools.packages.find]
 where = ["src"]
 
-[tool.setuptools.package-data]
-"lcq_persistence.algorithms" = ["*.g"]
-
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
