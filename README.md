@@ -1,7 +1,5 @@
 # lcq-persistence
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24474871.svg)](https://doi.org/10.5281/zenodo.24474871)
-
 Persistent lower central series quotients (lcq barcodes) of filtered
 2-dimensional CW complexes, in pure Python.
 
@@ -19,17 +17,9 @@ $S^1 \vee \mathbb{R}P^2$, which have the same homology over every field.
 
 ## Installation
 
-Python 3.10 or later:
+Python 3.10 or later. From the root of this repository:
 
 ```bash
-pip install lcq-persistence
-```
-
-or, to work on the code or reproduce the paper:
-
-```bash
-git clone https://github.com/Gonzalo-Ortega/lcq-persistence.git
-cd lcq-persistence
 pip install -e .
 ```
 
@@ -70,13 +60,13 @@ for any prime `p`.
 
 Two notebooks go further, with their outputs:
 
-- [getting_started.ipynb](https://github.com/Gonzalo-Ortega/lcq-persistence/blob/main/notebooks/getting_started.ipynb)
+- [getting_started.ipynb](notebooks/getting_started.ipynb)
   builds filtered complexes in each of the ways the package takes them: from
   a GUDHI simplex tree, by hand, as the Rips filtration of a point cloud, as
   the complement of a union of balls in $\mathbb{R}^3$, and from a filtered
   group presentation. It ends with `persistent_lcs`, which takes nested
   group presentations without any complex.
-- [examples.ipynb](https://github.com/Gonzalo-Ortega/lcq-persistence/blob/main/notebooks/examples.ipynb)
+- [examples.ipynb](notebooks/examples.ipynb)
   draws and computes the examples of `lcq_persistence.examples`, each a
   function that returns one filtered complex: the torus and
   $S^2 \vee S^1 \vee S^1$, link complements, Rips filtrations of point
@@ -88,16 +78,15 @@ environment variable `LCQ_PERSISTENCE_DATA`.
 
 ## Reproducing the paper
 
-From a clone of the repository:
+From the root of the repository:
 
 ```bash
 pip install -e .
-experiments/run_all.sh        # about 15 minutes, under 3 GB of memory
+bash experiments/run_all.sh   # about 15 minutes, under 3 GB of memory
 ```
 
 This runs every experiment of the paper and writes its results, figures and
-tables to
-[experiments/](https://github.com/Gonzalo-Ortega/lcq-persistence/tree/main/experiments).
+tables to [experiments/](experiments/).
 It then runs `check_results.py`, which compares the results with the values
 that the paper states and prints PASS or FAIL for each. The experiments are:
 
@@ -111,15 +100,13 @@ that the paper states and prints PASS or FAIL for each. The experiments are:
 - bigger examples on real data, with up to a million cells.
 
 Some parts need more than Python, and are skipped without it. The GAP
-baseline needs SageMath with GAP's `nq`
-([tests/gap/](https://github.com/Gonzalo-Ortega/lcq-persistence/tree/main/tests/gap)
-says how to install it). The drawings of the hand-made and link filtrations
+baseline needs SageMath with GAP's `nq` ([tests/gap/](tests/gap/) says how
+to install it). The drawings of the hand-made and link filtrations
 need `pdflatex` and `pdftoppm`. The molecular and bigger examples download
 about 30 MB of data the first time.
 
 The results of the last run are kept in `experiments/results/`, with the
-machine and the versions they ran on. The
-[README](https://github.com/Gonzalo-Ortega/lcq-persistence/tree/main/experiments/README.md)
+machine and the versions they ran on. The [README](experiments/README.md)
 of `experiments/` says what each script does, and which result, table and
 figure goes with each part of the paper.
 
@@ -176,28 +163,16 @@ The tests are pure Python and take about 20 seconds. They check the
 algorithm on worked examples and random filtrations against independent
 computations. They also compare the barcodes of the example complexes with
 stored ones, which agree with GAP's `nq`. The checks against GAP itself are
-in
-[tests/gap/](https://github.com/Gonzalo-Ortega/lcq-persistence/tree/main/tests/gap):
-they need SageMath with GAP's `nq`, and `pytest` skips them without it.
+in [tests/gap/](tests/gap/): they need SageMath with GAP's `nq`, and `pytest` skips them without it.
 
 ## Use of AI tools
 
 Parts of the code, tests and documentation in this repository were written with
-the help of an AI coding assistant, under the author's direction and review.
-The author is responsible for the code and its results,
+the help of an AI coding assistant, under the authors' direction and review.
+The authors are responsible for the code and its results,
 which are checked by the tests in `tests/` and against GAP's nilpotent
 quotient program `nq` in `tests/gap/` and `experiments/`.
 
-## Citing
-
-If you use this package in your work, please cite it. GitHub's "Cite this
-repository" button gives the reference, from
-[CITATION.cff](https://github.com/Gonzalo-Ortega/lcq-persistence/blob/main/CITATION.cff).
-The DOI [10.5281/zenodo.24474871](https://doi.org/10.5281/zenodo.24474871)
-cites all versions, and each release also has its own DOI on Zenodo:
-version 0.1.0 is [10.5281/zenodo.24474872](https://doi.org/10.5281/zenodo.24474872).
-
 ## License
 
-GNU General Public License, version 3 or later: see
-[LICENSE](https://github.com/Gonzalo-Ortega/lcq-persistence/blob/main/LICENSE).
+GNU General Public License, version 3 or later: see [LICENSE](LICENSE).

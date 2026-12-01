@@ -8,8 +8,8 @@ Everything runs from the repository root, with the code of this repository
 (`src/`).
 
 ```
-pip install -e .                 # or: pip install lcq-persistence
-experiments/run_all.sh           # everything, about 15 minutes; or step by step:
+pip install -e .
+bash experiments/run_all.sh      # everything, about 15 minutes; or step by step:
 python experiments/run_experiments.py all    # the experiments, about 5 minutes
 python experiments/gap_baseline.py           # GAP's nq (needs SageMath), about 5 minutes
 python experiments/check_results.py          # the values of the paper
