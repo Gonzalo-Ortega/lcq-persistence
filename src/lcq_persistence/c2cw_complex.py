@@ -369,9 +369,10 @@ class C2CWComplex:
             options['scale_label'] = self.scale_label
         field = f' over $\\mathbf{{F}}_{{{p}}}$' if p else ''
         for ax, layer in zip(axes[0], layers):
-            plotting.draw_barcode(ax, barcodes[layer], f'LCQ{layer}{field}',
+            title_k = rf'$\mathrm{{lcq}}_{{{layer}}}${field}'
+            plotting.draw_barcode(ax, barcodes[layer], title_k,
                                   self.filtration_levels + 1,
-                                  legend_title = 'LCQ level', **options)
+                                  legend_title = 'lcq level', **options)
         if title is not None:
             fig.suptitle(title)
         fig.tight_layout()

@@ -430,7 +430,8 @@ def test_plots():
     from lcq_persistence import plotting
 
     fig = examples.wedge().plot_barcodes(max_layer = 3, title = 'wedge')
-    assert [ax.get_title() for ax in fig.axes] == ['LCQ1', 'LCQ2', 'LCQ3']
+    assert [ax.get_title() for ax in fig.axes] == [
+        r'$\mathrm{lcq}_{1}$', r'$\mathrm{lcq}_{2}$', r'$\mathrm{lcq}_{3}$']
     plt.close(fig)
 
     # plot_complex: needs the coordinates of the 0-cells

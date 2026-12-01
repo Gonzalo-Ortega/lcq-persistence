@@ -99,9 +99,9 @@ EXAMPLE_C = (
 # and their barcodes, in levels from 0: [0, 1) dies at level 1. For each:
 # (generators, relators), the barcodes of layers 1, 2 and 3 over Q, and
 # {p: the layers whose barcodes over F_p differ}. The Klein bottle and
-# Z * Z/2 = pi_1(S^1 v RP^2) have the same LCQ1 and LCQ2 over every field,
+# Z * Z/2 = pi_1(S^1 v RP^2) have the same lcq_1 and lcq_2 over every field,
 # but over F_2 the layer Z/2 of the Klein bottle group and (Z/2)^2 of
-# Z * Z/2 differ in LCQ3.
+# Z * Z/2 differ in lcq_3.
 A, B = [('a', 1)], [('b', 1)]
 SMALL_FILTRATIONS = {
     'free': (

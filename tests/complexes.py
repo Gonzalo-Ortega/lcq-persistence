@@ -140,10 +140,10 @@ def torus_grid_point_cloud(n_u = 16, n_v = 7, R = 100, r = 50,
     # complex reliably becomes a torus: with the defaults, for
     # max_edge_length in [70, 94] the last level has pi1 = Z^2 (checked
     # with an independent spanning-tree presentation in GAP), so exactly
-    # two infinite H1 / LCQ1 bars, with ~2000 (at 70) to ~6000 (at 94)
+    # two infinite H_1 / lcq_1 bars, with ~2000 (at 70) to ~6000 (at 94)
     # simplices. Random clouds (torus_point_cloud) of up to 120 points
     # never get there: they end as a punctured torus, pi1 = F2, which has
-    # the same H1 = Z^2 but one extra infinite LCQ2 bar.
+    # the same H_1 = Z^2 but one extra infinite lcq_2 bar.
     u, v = np.meshgrid(
         np.linspace(0, 2 * np.pi, n_u, endpoint = False),
         np.linspace(0, 2 * np.pi, n_v, endpoint = False),

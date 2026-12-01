@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "lcq-persistence"
 version = "0.2.0"
-description = "Persistent lower central series quotients (LCQ barcodes) of filtered 2-dimensional CW complexes, in pure Python"
+description = "Persistent lower central series quotients (lcq barcodes) of filtered 2-dimensional CW complexes, in pure Python"
 readme = "README.md"
 license = "GPL-3.0-or-later"
 license-files = ["LICENSE"]

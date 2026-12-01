@@ -2,11 +2,11 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24474871.svg)](https://doi.org/10.5281/zenodo.24474871)
 
-Persistent lower central series quotients (LCQ barcodes) of filtered
+Persistent lower central series quotients (lcq barcodes) of filtered
 2-dimensional CW complexes, in pure Python.
 
 A filtered complex $X_0 \subseteq X_1 \subseteq \dots \subseteq X_N$ has a
-filtration of fundamental groups $G_t = \pi_1(X_t)$. For every $k \geq 1$,
+sequence of fundamental groups $G_t = \pi_1(X_t)$. For every $k \geq 1$,
 the layers $\gamma_k(G_t) / \gamma_{k+1}(G_t) \otimes \mathbb{Q}$ of their
 lower central series, with the maps induced by the inclusions, form a
 persistence module, and this package computes its barcode. Layer 1 is
@@ -14,7 +14,7 @@ $H_1$, so its barcode is the $H_1$ barcode. The higher layers can tell apart
 spaces that homology cannot: a torus from $S^2 \vee S^1 \vee S^1$, or the
 complement of the Borromean rings from that of the unlink. Over
 $\mathbb{F}_p$ instead of $\mathbb{Q}$, the barcodes also see the
-$p$-torsion of the layers: LCQ3 over $\mathbb{F}_2$ tells a Klein bottle from
+$p$-torsion of the layers: $\mathrm{lcq}_3$ over $\mathbb{F}_2$ tells a Klein bottle from
 $S^1 \vee \mathbb{R}P^2$, which have the same homology over every field.
 
 ## Installation
@@ -192,12 +192,12 @@ X.plot_barcodes(max_layer = 3)
 
 | Example | What it is |
 |---|---|
-| `torus()`, `wedge()` | hand-made filtrations of the torus and of $S^2 \vee S^1 \vee S^1$: the same homology, but LCQ2 tells them apart |
-| `unlink_complement()`, `hopf_chain_complement()`, `borromean_complement()` | complements of links of three rings, losing a component at each level: only LCQ3 tells the Borromean rings from the unlink |
+| `torus()`, `wedge()` | hand-made filtrations of the torus and of $S^2 \vee S^1 \vee S^1$: the same homology, but $\mathrm{lcq}_2$ tells them apart |
+| `unlink_complement()`, `hopf_chain_complement()`, `borromean_complement()` | complements of links of three rings, losing a component at each level: only $\mathrm{lcq}_3$ tells the Borromean rings from the unlink |
 | `torus_rips()`, `wedge_rips()` | Rips filtrations of point clouds on a torus and on $S^2 \vee S^1 \vee S^1$; `min_scale`, `max_scale` (and `n_points` for the torus) change the filtration |
 | `klein_bottle_rips()`, `rp2_wedge_rips()` | Rips filtrations of point clouds on a Klein bottle in $\mathbb{R}^4$ (with the angles of `torus_rips(n_points = 400)`) and on $S^1 \vee \mathbb{R}P^2$ in $\mathbb{R}^5$: their 2-torsion shows in the barcodes over $\mathbb{F}_2$ |
-| `borromean_molecule()`, `detached_rings()` | complements of the union of balls around the atoms of the molecular Borromean rings (COD 1566755), and of the same rings pulled apart: only LCQ3 tells them apart |
-| `catenane_molecule()`, `detached_catenane()` | the same for a [2]catenane, two rings linked once (COD 1566753): only LCQ2 tells them apart |
+| `borromean_molecule()`, `detached_rings()` | complements of the union of balls around the atoms of the molecular Borromean rings (COD 1566755), and of the same rings pulled apart: only $\mathrm{lcq}_3$ tells them apart |
+| `catenane_molecule()`, `detached_catenane()` | the same for a [2]catenane, two rings linked once (COD 1566753): only $\mathrm{lcq}_2$ tells them apart |
 
 The Rips and molecular examples keep the scale of each level (edge length or
 radius) in `X.scales`, and `X.plot_barcodes` puts it on the x-axis. They

@@ -1,5 +1,5 @@
 """
-lcq_persistence: persistent lower central series quotients (LCQ barcodes)
+lcq_persistence: persistent lower central series quotients (lcq barcodes)
 of filtered 2-dimensional CW complexes, in pure Python.
 
 A filtered complex X (a C2CWComplex, built by hand, from a GUDHI simplex

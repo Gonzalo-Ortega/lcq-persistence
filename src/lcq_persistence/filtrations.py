@@ -256,7 +256,7 @@ def alpha_complement_persistence(points, max_radius, min_radius = 0, n_levels = 
     # reduced H_i of the complement of K is the reduced H^(2 - i) of K,
     # naturally in K. So it carries the same information as the
     # persistent homology of the alpha complex of the point cloud, and
-    # its H_1 is an independent check of the LCQ1 barcode of the
+    # its H_1 is an independent check of the lcq_1 barcode of the
     # complement.
     levels, _ = _alpha_complex_levels(points, max_radius, min_radius, n_levels)
     n_levels = 1 + max(level for level in levels.values() if level is not None)

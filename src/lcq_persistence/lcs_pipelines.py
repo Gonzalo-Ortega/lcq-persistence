@@ -88,7 +88,7 @@ def nested_lcs_barcodes(X, layers, verbose = False, print_timings = False, p = 0
     X.timings['pi1'] = perf_counter() - start
 
     if verbose:
-        print("Compute LCQ modules (persistent nilpotent quotients)")
+        print("Compute lcq modules (persistent nilpotent quotients)")
     start = perf_counter()
     result = persistent_lcs(
         generators, relators, class_bound = max(layers), verbose = verbose
@@ -121,5 +121,5 @@ def nested_lcs_barcodes(X, layers, verbose = False, print_timings = False, p = 0
 def _print_timings(timings):
     print(f"  Generate matching:        {timings['matching']:8.3f} s")
     print(f"  Persistent pi1:           {timings['pi1']:8.3f} s")
-    print(f"  LCQ modules:              {timings['lcq']:8.3f} s")
+    print(f"  lcq modules:              {timings['lcq']:8.3f} s")
     print(f"  Graded barcode:           {timings['snf']:8.3f} s")

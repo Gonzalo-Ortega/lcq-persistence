@@ -58,7 +58,7 @@ def draw_barcode(ax, persistence, title, n_levels, legend_title = 'Dimension',
     # ones run up to the infinity tick. GUDHI's plot_persistence_barcode
     # fits its x-range to the bars instead, so side by side barcodes are
     # not comparable (a bar [4, 5) and a bar [4, inf) look the same). Same
-    # colors as GUDHI (Set1 by dimension / LCQ level, 60% opaque), or the
+    # colors as GUDHI (Set1 by dimension / lcq level, 60% opaque), or the
     # opaque colors of colors ({dimension: color}); empty barcodes get a
     # "no bars" note. legend = False leaves out the color legend. collapse
     # = True draws repeated bars once, labelled with their number (for
@@ -358,7 +358,7 @@ def plot_comparison_summary(results, title = None, show_rips = None, colors = No
     # One window comparing several filtrations. results is a list of
     # (name, points, st, ph, lcq1, lcq2): the top row has the Rips
     # filtration of each (with its own level slider), then one row per
-    # filtration with its GUDHI (PH), LCQ1 and LCQ2 barcodes. As in
+    # filtration with its GUDHI (PH), lcq_1 and lcq_2 barcodes. As in
     # plot_filtration_summary, show_rips = False draws just the point
     # clouds, and by default (None) a Rips complex is drawn unless it has
     # more than MAX_RIPS_SIMPLICES edges and triangles. colors gives the
@@ -366,11 +366,11 @@ def plot_comparison_summary(results, title = None, show_rips = None, colors = No
     # each level of each filtration, for barcodes against the scale (see
     # draw_barcode) instead of the levels, and notes a text (such as the
     # computing times) to write under each point cloud. collapse_lcq2 =
-    # True draws repeated LCQ2 bars once, with their number (LCQ2 has about
+    # True draws repeated lcq_2 bars once, with their number (lcq_2 has about
     # C(b1, 2) bars for b1 loops), and bar_colors gives the bar colors of
-    # each filtration, {dimension: color} (see draw_barcode; the LCQ bars
+    # each filtration, {dimension: color} (see draw_barcode; the lcq bars
     # have the dimension of their layer). Returns the barcode axes, (PH,
-    # LCQ1, LCQ2) for each filtration, to save them one by one (save_axes).
+    # lcq_1, lcq_2) for each filtration, to save them one by one (save_axes).
     # legend_loc places the legends of the barcodes (see draw_barcode).
     n = len(results)
     scales = scales or [None] * n
@@ -409,10 +409,10 @@ def plot_comparison_summary(results, title = None, show_rips = None, colors = No
         options = {'scales': scales[row - 1], 'colors': bar_colors[row - 1],
                    'legend_loc': legend_loc}
         draw_barcode(axes[0], ph, f'{name}: PH (GUDHI)', n_levels, **options)
-        draw_barcode(axes[1], lcq1, f'{name}: LCQ1', n_levels,
-                     legend_title = 'LCQ level', **options)
-        draw_barcode(axes[2], lcq2, f'{name}: LCQ2', n_levels,
-                     legend_title = 'LCQ level', collapse = collapse_lcq2, **options)
+        draw_barcode(axes[1], lcq1, rf'{name}: $\mathrm{{lcq}}_1$', n_levels,
+                     legend_title = 'lcq level', **options)
+        draw_barcode(axes[2], lcq2, rf'{name}: $\mathrm{{lcq}}_2$', n_levels,
+                     legend_title = 'lcq level', collapse = collapse_lcq2, **options)
         barcode_axes.append(axes)
 
     if title is not None:
@@ -427,9 +427,10 @@ def plot_barcode_comparison(results, n_levels, title = None):
     # One window comparing the barcodes of several filtrations of any
     # kind (plot_comparison_summary needs Rips filtrations to draw).
     # results is a list of (name, points, barcodes), barcodes a list of
-    # (label, barcode) pairs such as [('PH', ph), ('LCQ1', lcq1), ...]:
-    # the top row shows each point cloud (its first three coordinates),
-    # then one row per filtration has its barcodes side by side, all on
+    # (label, barcode) pairs such as
+    # [('PH', ph), (r'$\mathrm{lcq}_1$', lcq1), ...]: the top row shows
+    # each point cloud (its first three coordinates), then one row per
+    # filtration has its barcodes side by side, all on
     # the levels 0, ..., n_levels - 1, with repeated bars drawn once and
     # labelled with their number, and one color key for the figure.
     n = len(results)
@@ -457,7 +458,8 @@ def plot_barcode_comparison(results, n_levels, title = None):
          for k, _ in barcode),
         default = 2,
     )
-    labels = ['H0', 'H1, LCQ1', 'H2, LCQ2'] + [f'LCQ{k}' for k in range(3, top + 1)]
+    labels = ([r'$H_0$', r'$H_1$, $\mathrm{lcq}_1$', r'$H_2$, $\mathrm{lcq}_2$']
+              + [rf'$\mathrm{{lcq}}_{{{k}}}$' for k in range(3, top + 1)])
     fig.legend(
         handles = [Patch(color = colors[k], alpha = 0.6, label = label)
                    for k, label in enumerate(labels)],
@@ -476,9 +478,10 @@ def plot_barcode_grid(results, title = None, colors = None, notes = None,
     # One window comparing the barcodes of several filtrations of any kind,
     # laid out as plot_barcode_comparison: results is a list of (name,
     # points, barcodes), barcodes a list of (label, barcode) pairs, such as
-    # [('PH', ph), ('LCQ1', lcq1), ...]; on top, one column per filtration:
-    # its point cloud (its first three coordinates, in colors[i]) with the
-    # text notes[i] under it, and below, one row per filtration with its
+    # [('PH', ph), (r'$\mathrm{lcq}_1$', lcq1), ...]; on top, one column
+    # per filtration: its point cloud (its first three coordinates, in
+    # colors[i]) with the text notes[i] under it, and below, one row per
+    # filtration with its
     # barcodes side by side. scales[i] (the scale of each level of
     # filtration i) puts the barcodes against the scale, labelled
     # scale_label, between the ends scale_range (see draw_barcode);

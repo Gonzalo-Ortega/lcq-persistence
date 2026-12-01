@@ -16,11 +16,15 @@ writes, in experiments/figures (the file names of the paper):
                             the Rips complexes of the two point clouds at
                             scale 48, in perspective, on a transparent
                             background
+    torus-filtration.pdf, wedge-filtration.pdf (and .png)
+                            the hand-made CW filtrations of the torus and
+                            of the wedge: the drawings of their three
+                            levels, with LaTeX arrows between them (needs
+                            pdflatex and pdftoppm)
     unlink-complement.pdf, hopf-chain-complement.pdf,
     borromean-complement.pdf (and .png)
-                            the link filtrations: the drawings of their
-                            three levels, with LaTeX arrows between them, as
-                            on the poster (needs pdflatex and pdftoppm)
+                            the link filtrations, in the same way, as on
+                            the poster
     molecule-*.pdf          stick models of the molecular rings
     torsion-barcodes.pdf    the torsion experiment: lcq_1, lcq_2 and lcq_3
                             over F_2 of the torus, the Klein bottle and
@@ -34,10 +38,11 @@ title, with the layer in a legend and in the poster's fonts (Lato, with CM
 Bright for the maths, when LaTeX has them), and their complexes in the
 perspective of the interactive slides.
 
-The same folder holds the figures that are drawn, not computed: the
-hand-made filtrations (torus-filtration.png, wedge-filtration.png), and the
-links at each level of their filtrations, which lose a component at each
-level (unlink-level0.pdf, ..., chain-level2.pdf, ..., borromean-level2.pdf).
+The same folder holds the figures that are drawn, not computed: each level
+of the hand-made filtrations (torus-level0.pdf, ..., wedge-level2.pdf, from
+the drawings of the slides), and the links at each level of their
+filtrations, which lose a component at each level (unlink-level0.pdf, ...,
+chain-level2.pdf, ..., borromean-level2.pdf).
 """
 
 import math
@@ -95,13 +100,22 @@ RIPS_PANEL = (4.6, 2.33)
 RIPS_TEXT = 16
 RIPS_SCALE = 48 # of the drawings of the complexes
 
-# The link filtrations: figure, and the stem of the drawings of its levels
-# (stem-level0.pdf: the three rings, ..., stem-level2.pdf: one ring), drawn
-# as on the poster: scale 0.78 against 28 pt text, here 10 pt
-LINK_FILTRATIONS = {'unlink-complement': 'unlink', 'hopf-chain-complement': 'chain',
-                    'borromean-complement': 'borromean'}
+# The filtrations drawn level by level: figure: (the stem of the drawings of
+# its levels, stem-level0.pdf, stem-level1.pdf and stem-level2.pdf, and
+# their scale against the 10 pt arrows). The links (level 0: the three
+# rings, ..., level 2: one ring) as on the poster: scale 0.78 against 28 pt
+# text, here 10 pt. The hand-made CW filtrations at 0.7, where their labels
+# are about as large as the arrows.
 LINK_SCALE = 0.78 * 10 / 28
-LINK_DPI = 800 # of the .png versions
+CW_SCALE = 0.7
+DRAWN_FILTRATIONS = {
+    'torus-filtration': ('torus', CW_SCALE),
+    'wedge-filtration': ('wedge', CW_SCALE),
+    'unlink-complement': ('unlink', LINK_SCALE),
+    'hopf-chain-complement': ('chain', LINK_SCALE),
+    'borromean-complement': ('borromean', LINK_SCALE),
+}
+DRAWN_DPI = 800 # of the .png versions
 
 # The torsion experiment: name in RIPS of run_experiments, row label, colour
 TORSION = [('torus', 'torus', RED), ('klein', 'Klein bottle', GREEN),
@@ -276,19 +290,19 @@ def render_complex(X, scale, rgb, path, ax = 0.0, ay = 0.0, W = 420, H = 300, f 
     print('saved', path, flush = True)
 
 
-def link_filtrations():
+def drawn_filtrations():
     """
-    The link filtrations: the drawings of the three levels side by side,
-    with LaTeX arrows between them (\\, $\\to$ \\, as on the poster), in a
-    standalone LaTeX document, as PDF and PNG. Skipped without pdflatex and
-    pdftoppm.
+    The filtrations drawn level by level (the hand-made CW filtrations and
+    the links): the drawings of the three levels side by side, with LaTeX
+    arrows between them (\\, $\\to$ \\, as on the poster), in a standalone
+    LaTeX document, as PDF and PNG. Skipped without pdflatex and pdftoppm.
     """
     if not (shutil.which('pdflatex') and shutil.which('pdftoppm')):
-        print('no pdflatex or pdftoppm: the link filtrations are left as they are')
+        print('no pdflatex or pdftoppm: the drawn filtrations are left as they are')
         return
-    vimg = (r'\newcommand{\vimg}[1]{$\vcenter{\hbox{'
-            rf'\includegraphics[scale={LINK_SCALE:.4f}]{{#1}}}}}}$}}')
-    for name, stem in LINK_FILTRATIONS.items():
+    for name, (stem, scale) in DRAWN_FILTRATIONS.items():
+        vimg = (r'\newcommand{\vimg}[1]{$\vcenter{\hbox{'
+                rf'\includegraphics[scale={scale:.4f}]{{#1}}}}}}$}}')
         drawings = [f'{stem}-level{t}.pdf' for t in range(3)]
         body = r'\,$\to$\,'.join(rf'\vimg{{{drawing}}}' for drawing in drawings)
         lines = [r'\documentclass[border=1pt]{standalone}', r'\usepackage{graphicx}',
@@ -304,7 +318,7 @@ def link_filtrations():
                            capture_output = True)
             shutil.copy(os.path.join(folder, f'{name}.pdf'), FIGURES)
         path = os.path.join(FIGURES, name)
-        subprocess.run(['pdftoppm', '-png', '-r', str(LINK_DPI), '-singlefile',
+        subprocess.run(['pdftoppm', '-png', '-r', str(DRAWN_DPI), '-singlefile',
                         f'{path}.pdf', path], check = True)
         print('saved', f'{path}.pdf', 'and .png', flush = True)
 
@@ -360,7 +374,7 @@ def main():
     barcodes()
     rips_barcodes()
     rips_complexes()
-    link_filtrations()
+    drawn_filtrations()
     molecules()
     torsion()
 

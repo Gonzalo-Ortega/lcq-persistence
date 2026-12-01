@@ -8,11 +8,11 @@ plot them with X.plot_barcodes(max_layer = 3):
     X.plot_barcodes(max_layer = 3)
 
     torus, wedge             hand-made filtrations of the torus and of
-                             S^2 v S^1 v S^1: the same homology, but LCQ2
+                             S^2 v S^1 v S^1: the same homology, but lcq_2
                              tells them apart
     unlink_complement, hopf_chain_complement, borromean_complement
                              complements of links of three rings, losing a
-                             component at each level: only LCQ3 tells the
+                             component at each level: only lcq_3 tells the
                              Borromean rings from the unlink
     torus_rips, wedge_rips   Rips filtrations of point clouds on a torus
                              and on S^2 v S^1 v S^1
@@ -27,7 +27,7 @@ plot them with X.plot_barcodes(max_layer = 3):
                              1566755), and of the same rings pulled apart
     catenane_molecule, detached_catenane
                              the same for a [2]catenane, two rings linked
-                             once (COD 1566753): only LCQ2 tells it from
+                             once (COD 1566753): only lcq_2 tells it from
                              the rings pulled apart
 
 The Rips and molecular examples keep the scale (edge length or radius) of
@@ -66,7 +66,7 @@ _COD_URL = 'https://www.crystallography.net/cod/{}.cif'
 def torus():
     """
     A hand-made filtration T of the torus in three levels: the torus is
-    complete at the last level. LCQ1 is its H_1, and LCQ2 has a single bar,
+    complete at the last level. lcq_1 is its H_1, and lcq_2 has a single bar,
     [1, 2): the commutator of the two loops dies when the torus closes.
     """
     cells_0 = [0, 0, 0, 0]
@@ -92,8 +92,8 @@ def torus():
 def wedge():
     """
     A hand-made filtration X of S^2 v S^1 v S^1 in three levels. It has the
-    homology of the torus at the last level, and the same LCQ1 as torus(),
-    but its LCQ2 bar, [1, inf), never dies: the commutator of the two
+    homology of the torus at the last level, and the same lcq_1 as torus(),
+    but its lcq_2 bar, [1, inf), never dies: the commutator of the two
     circles survives.
     """
     cells_0 = [0, 0, 0]
@@ -132,7 +132,7 @@ def hopf_chain_complement():
     """
     S^3 minus a chain of three rings (each linked with the next), then
     minus the Hopf link, then minus the unknot. The linking numbers make
-    its LCQ2 smaller than that of unlink_complement().
+    its lcq_2 smaller than that of unlink_complement().
     """
     return _link_complement('linked')
 
@@ -140,8 +140,8 @@ def hopf_chain_complement():
 def borromean_complement():
     """
     S^3 minus the Borromean rings, then minus the 2-component unlink, then
-    minus the unknot. Its LCQ1 and LCQ2 are those of unlink_complement()
-    (the linking numbers are 0): only LCQ3 tells the Borromean rings
+    minus the unknot. Its lcq_1 and lcq_2 are those of unlink_complement()
+    (the linking numbers are 0): only lcq_3 tells the Borromean rings
     apart.
     """
     return _link_complement('borromean')
@@ -155,11 +155,11 @@ def torus_rips(n_points = 350, min_scale = 45, max_scale = 66):
     """
     The Rips filtration of n_points random points on a torus (radii 100
     and 40), from scale min_scale to max_scale with one level per edge
-    length. By default 350 points from 45 to 66 (3880 levels): LCQ1 ends
-    with two infinite bars, as H_1, but no LCQ2 bar is infinite: the
+    length. By default 350 points from 45 to 66 (3880 levels): lcq_1 ends
+    with two infinite bars, as H_1, but no lcq_2 bar is infinite: the
     commutator dies when the torus closes, at scale 57.78. With n_points =
     400, its points have the angles of klein_bottle_rips(), and from 54 to
-    68 (3810 levels) LCQ1, LCQ2 and LCQ3 have 6, 15 and 70 bars, with 2, 0
+    68 (3810 levels) lcq_1, lcq_2 and lcq_3 have 6, 15 and 70 bars, with 2, 0
     and 0 infinite ones, over every field. X.scales holds the scale of each
     level.
     """
@@ -172,8 +172,8 @@ def wedge_rips(min_scale = 45, max_scale = 66):
     The Rips filtration of S^2 v S^1 v S^1: 300 random points on a sphere
     of radius 100, and 20 noisy points on each of two circles of radius 50
     that touch it, from scale min_scale to max_scale with one level per
-    edge length (from 45 to 66 by default: 2984 levels). LCQ1 ends with two
-    infinite bars, as for torus_rips(), but one LCQ2 bar is infinite: the
+    edge length (from 45 to 66 by default: 2984 levels). lcq_1 ends with two
+    infinite bars, as for torus_rips(), but one lcq_2 bar is infinite: the
     commutator of the two circles. X.scales holds the scale of each level.
     """
     return _rips(_sphere_wedge_point_cloud(
@@ -189,7 +189,7 @@ def klein_bottle_rips(n_points = 400, min_scale = 54, max_scale = 68):
     coordinates around the core circle), from scale min_scale to max_scale
     with one level per edge length. By default 400 points from 54 to 68
     (3801 levels): the angles of the points of torus_rips(n_points = 400),
-    and over Q the same bars (6, 15 and 70 in LCQ1, LCQ2 and LCQ3) but
+    and over Q the same bars (6, 15 and 70 in lcq_1, lcq_2 and lcq_3) but
     fewer infinite ones: 1, 0 and 0, as H_1 = Z + Z/2 has rank 1. Over F_2
     (X.lcs_barcodes(p = 2)) 2, 1 and 1 bars are infinite: the layers of the
     Klein bottle group are Z + Z/2, Z/2, Z/2, ... X.scales holds the scale
@@ -208,7 +208,7 @@ def rp2_wedge_rips(n_points = 300, min_scale = 54, max_scale = 68):
     points, in the plane of the third and fifth coordinates, through one of
     them. From scale min_scale to max_scale with one level per edge length:
     by default 324 points from 54 to 68 (2832 levels). Its group Z * Z/2
-    has the layers Z + Z/2, Z/2 and (Z/2)^2: over Q, LCQ1, LCQ2 and LCQ3
+    has the layers Z + Z/2, Z/2 and (Z/2)^2: over Q, lcq_1, lcq_2 and lcq_3
     have 3, 3 and 8 bars, 1, 0 and 0 of them infinite, and over F_2
     (X.lcs_barcodes(p = 2)) 2, 1 and 2. X.scales holds the scale of each
     level, X.points the points (in R^5).
@@ -227,7 +227,7 @@ def borromean_molecule():
     atoms of the molecular Borromean rings (COD 1566755, Chem. Sci. 2022),
     as r shrinks from 1.62 to 1.47 angstrom, with one level per alpha value
     (97 levels). At the last levels the balls form three solid tori around
-    the rings: LCQ1, LCQ2 and LCQ3 end with 3, 3 and 6 infinite bars (8
+    the rings: lcq_1, lcq_2 and lcq_3 end with 3, 3 and 6 infinite bars (8
     for detached_rings()). X.scales holds the radius of each level.
     """
     return _ball_complement(_molecular_rings_point_cloud(1566755, 3))
@@ -239,7 +239,7 @@ def detached_rings():
     angstrom along the x axis): an unlink, with the same filtration (98
     levels). For radii below half the distance between the rings, its
     complement has the same persistent homology as borromean_molecule(),
-    bar for bar, but LCQ3 ends with 8 infinite bars instead of 6.
+    bar for bar, but lcq_3 ends with 8 infinite bars instead of 6.
     """
     return _ball_complement(_molecular_rings_point_cloud(1566755, 3, spread = 40))
 
@@ -252,7 +252,7 @@ def catenane_molecule():
     doi 10.1039/D2SC00437B), as r shrinks from 1.75 to 1.47 angstrom, with
     one level per alpha value (289 levels). At the last levels the balls
     form two solid tori around the rings, linked once (a Hopf link, whose
-    group Z^2 is abelian): LCQ1, LCQ2 and LCQ3 end with 2, 0 and 0
+    group Z^2 is abelian): lcq_1, lcq_2 and lcq_3 end with 2, 0 and 0
     infinite bars. X.scales holds the radius of each level.
     """
     return _ball_complement(_molecular_rings_point_cloud(1566753, 2),
@@ -264,8 +264,8 @@ def detached_catenane():
     The rings of catenane_molecule(), pulled apart (the second one moved 40
     angstrom along the x axis): a 2-component unlink, with the same number
     of levels (289). Its complement has the same persistent homology and
-    LCQ1 as catenane_molecule(), bar for bar, but its group is free, and
-    LCQ2 and LCQ3 end with 1 and 2 infinite bars instead of 0 and 0.
+    lcq_1 as catenane_molecule(), bar for bar, but its group is free, and
+    lcq_2 and lcq_3 end with 1 and 2 infinite bars instead of 0 and 0.
     """
     return _ball_complement(_molecular_rings_point_cloud(1566753, 2, spread = 40),
                             max_radius = 1.75)

@@ -33,7 +33,7 @@ python experiments/make_tables.py
 
 | in the paper | experiment (`results/`) | tables and figures |
 | --- | --- | --- |
-| two filtrations by hand: the torus and $S^2 \vee S^1 \vee S^1$ | `handmade` | `torus-filtration.png`, `wedge-filtration.png` (drawn), `bars-torus-lcq*.png`, `bars-wedge-lcq*.png` |
+| two filtrations by hand: the torus and $S^2 \vee S^1 \vee S^1$ | `handmade` | `{torus,wedge}-filtration.pdf` (and `.png`): the drawings `{torus,wedge}-level{0,1,2}.pdf` of the levels, with LaTeX arrows; `bars-torus-lcq*.png`, `bars-wedge-lcq*.png` |
 | link complements | `links` | `{unlink,hopf-chain,borromean}-complement.pdf` (and `.png`): the drawings `{unlink,chain,borromean}-level{0,1,2}.pdf` of the levels, with LaTeX arrows; `bars-{unlink,chain,borromean}-lcq*.png` |
 | point clouds $X$, $Y$, from scale 45 (class 2) and 54 (class 3) | `X2`, `Y2`, `X3`, `Y3` | `rips-{torus,wedge}.png`, `bars-rips-{torus,wedge}-lcq*.png`, `table-rips.tex`, `table-rips-all.tex` |
 | torsion: $T$, $K$, $P$ over $\mathbb{Q}$, $\mathbb{F}_2$, $\mathbb{F}_3$ | `torus`, `klein`, `rp2w`, `ph` | `torsion-barcodes.pdf`, `table-rips.tex`, `table-rips-all.tex` |
@@ -41,9 +41,9 @@ python experiments/make_tables.py
 | performance: the stages, GUDHI, GAP | all the above, and `gap.json` | `table-stage-times.tex`, `table-baselines.tex` |
 | bigger examples (only in the notes so far) | `bigger` | `table-bigger.tex` |
 
-The figures marked "drawn", and the drawings of the links at each level
-(`*-level{0,1,2}.pdf`), are drawn by hand. Every other figure is made by
-`make_figures.py`. It sets the link filtrations from the drawings of their
+The drawings of the hand-made filtrations and of the links at each level
+(`*-level{0,1,2}.pdf`) are drawn by hand. Every other figure is made by
+`make_figures.py`. It sets these filtrations from the drawings of their
 levels with LaTeX arrows between them, which needs `pdflatex` and
 `pdftoppm`.
 
