@@ -1,0 +1,28 @@
+\begin{table}[ht]
+    \centering
+    \small
+    \setlength{\tabcolsep}{0.45em}
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{@{}l r r r r r r r@{}}
+        \hline
+         & cells & levels & unchanged & closures & restarts & $h$ & time \\
+        \hline
+        \multicolumn{8}{@{}l}{\textit{Point clouds, scales $54$ to $66$}} \\
+        torus ($X$) & 63\,496 & 2\,464 & 2\,459 & 4 & 0 & 55 & 0.19 \\
+        $S^2\vee S^1\vee S^1$ ($Y$) & 44\,262 & 1\,834 & 1\,830 & 2 & 1 & 30 & 0.18 \\
+        \hline
+        \multicolumn{8}{@{}l}{\textit{Torsion, scales $54$ to $68$}} \\
+        torus ($T$) & 100\,391 & 3\,810 & 3\,804 & 5 & 0 & 91 & 0.24 \\
+        Klein bottle ($K$) & 99\,814 & 3\,801 & 3\,795 & 5 & 0 & 91 & 0.25 \\
+        $S^1\vee\RR P^2$ ($P$) & 73\,225 & 2\,832 & 2\,829 & 2 & 0 & 14 & 0.16 \\
+        \hline
+        \multicolumn{8}{@{}l}{\textit{Molecules}} \\
+        Borromean rings & 9\,581 & 97 & 78 & 9 & 9 & 53 & 0.038 \\
+        \quad pulled apart & 9\,113 & 98 & 79 & 9 & 9 & 55 & 0.032 \\
+        {[2]}catenane & 5\,247 & 289 & 208 & 40 & 40 & 132 & 0.10 \\
+        \quad pulled apart & 5\,099 & 289 & 208 & 40 & 40 & 140 & 0.087 \\
+        \hline
+    \end{tabular}
+    \caption{The filtrations of \cref{sec:experiments} and the [2]catenane: the numbers of levels that leave the quotient system unchanged, that need a normal closure and that need a restart, the largest number $h$ of generators of a quotient system, and the time in seconds of the whole computation after the construction of the complex (median of five runs). All the layers are computed up to the class $3$.}
+    \label{tab:steps}
+\end{table}

@@ -15,6 +15,7 @@ python experiments/gap_baseline.py           # GAP's nq (needs SageMath), about 
 python experiments/check_results.py          # the values of the paper
 python experiments/make_figures.py
 python experiments/make_tables.py
+python experiments/make_paper_tables.py
 ```
 
 | file | what it does |
@@ -26,6 +27,7 @@ python experiments/make_tables.py
 | `check_results.py` | compares the results with the values stated in the paper (and, for the bigger examples, in the notes), prints PASS or FAIL for each, and writes `results/checks.md` |
 | `make_figures.py` | every computed figure, in `figures/` |
 | `make_tables.py` | the tables as LaTeX (`tables/*.tex`), and all of them in `tables/tables.md` |
+| `make_paper_tables.py` | the four tables of the submitted paper as LaTeX: `tables/paper-timings.tex` (body), and `paper-steps.tex`, `paper-links.tex`, `paper-benchmark.tex` (appendix) |
 | `results/` | the results of the last run, with the machine and the versions they ran on |
 | `figures/`, `tables/` | the figures and tables of the paper |
 
