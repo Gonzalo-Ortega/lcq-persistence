@@ -13,7 +13,7 @@ persistence module, and this package computes its barcode. Layer 1 is
 $H_1$, so its barcode is the $H_1$ barcode. The higher layers can tell apart
 spaces that homology cannot: a torus from $S^2 \vee S^1 \vee S^1$, or the
 complement of the Borromean rings from that of the unlink. Over
-$\mathbb{F}_p$ instead of $\mathbb{Q}$, the barcodes also see the
+$\mathbb{F}_p$, the barcodes also see the
 $p$-torsion of the layers: $\mathrm{lcq}_3$ over $\mathbb{F}_2$ tells a Klein bottle from
 $S^1 \vee \mathbb{R}P^2$, which have the same homology over every field.
 
