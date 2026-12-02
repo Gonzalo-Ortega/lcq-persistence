@@ -5,9 +5,9 @@
 Persistent lower central series quotients (lcq barcodes) of filtered
 2-dimensional CW complexes, in pure Python.
 
-A filtered complex $X_0 \subseteq X_1 \subseteq \dots \subseteq X_N$ has a
+A filtration of complexes $X_0 \subseteq X_1 \subseteq \dots \subseteq X_N$ induces a
 sequence of fundamental groups $G_t = \pi_1(X_t)$. For every $k \geq 1$,
-the layers $\gamma_k(G_t) / \gamma_{k+1}(G_t) \otimes \mathbb{Q}$ of their
+the layers $\gamma_k(G_t) / \gamma_{k+1}(G_t) \otimes \mathbb{F}$ of their
 lower central series, with the maps induced by the inclusions, form a
 persistence module, and this package computes its barcode. Layer 1 is
 $H_1$, so its barcode is the $H_1$ barcode. The higher layers can tell apart
