@@ -1,0 +1,21 @@
+\begin{table}[t]
+    \centering
+    \small
+    \setlength{\tabcolsep}{0.35em}
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{@{}l r r r r r r@{}}
+        \hline
+         & cells & levels & changes & update & recomputation & \textsf{nq} \\
+        \hline
+        torus ($X$) & 63\,496 & 2\,464 & 4 & 0.015 & 2.38 & 0.64 \\
+        $S^2\vee S^1\vee S^1$ ($Y$) & 44\,262 & 1\,834 & 3 & 0.011 & 1.69 & 0.33 \\
+        Klein bottle ($K$) & 99\,814 & 3\,801 & 5 & 0.023 & 5.90 & 0.40 \\
+        $S^1\vee\RR P^2$ ($P$) & 73\,225 & 2\,832 & 2 & 0.017 & 4.44 & 0.33 \\
+        \hline
+        Borromean rings & 9\,581 & 97 & 18 & 0.021 & 0.056 & 0.33 \\
+        {[2]}catenane & 5\,247 & 289 & 80 & 0.086 & 0.12 & 1.13 \\
+        \hline
+    \end{tabular}
+    \caption{The update of \cref{alg:persistent-lcs} against two recomputations of the nilpotent quotients. Layers up to the class $3$. Changes: levels where the quotient system changes. Times in seconds of the update, of our recomputation at every level where critical cells enter, and of \textsf{nq} of \textsf{GAP} where the presentation changes.}
+    \label{tab:timings}
+\end{table}

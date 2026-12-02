@@ -1,0 +1,19 @@
+\begin{table}[ht]
+    \centering
+    \small
+    \setlength{\tabcolsep}{0.4em}
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{@{}l r r r r r r r@{}}
+        \hline
+         & points & cells & levels & $\BB_1$ & $\BB_2$ & total & \textsf{GUDHI} \\
+        \hline
+        dragon & 1\,000 & 273\,516 & 13\,724 & 53 & 1\,106 & 1.93 & 0.085 \\
+        dragon & 2\,000 & 998\,360 & 37\,893 & 50 & 1\,057 & 5.81 & 0.41 \\
+        Klein bottle & 900 & 999\,863 & 26\,207 & 50 & 1\,134 & 6.74 & 0.34 \\
+        random, $\RR^8$ & 1\,000 & 386\,980 & 19\,696 & 54 & 1\,124 & 3.21 & 0.13 \\
+        Vicsek model & 300 & 835\,507 & 7\,140 & 7 & 10 & 2.71 & 0.26 \\
+        \hline
+    \end{tabular}
+    \caption{Vietoris--Rips filtrations of point clouds of the benchmark of \cite{otter-roadmap}, up to the class $2$: the numbers of bars of $\BB_1$ and $\BB_2$ over $\QQ$, the total time in seconds of the computation, and the time of persistent homology with \textsf{GUDHI} on the same filtration (one run).}
+    \label{tab:benchmark}
+\end{table}

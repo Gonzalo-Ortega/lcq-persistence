@@ -12,9 +12,13 @@ writes, in experiments/figures (the file names of the paper):
                             (rips-torus, rips-wedge) and the molecular rings
                             (rings-interlocked, rings-apart,
                             catenane-interlocked, catenane-apart)
+    bars-free-model-{torus,wedge}-lcqK.png
+                            lcq_1, lcq_2 and lcq_3 of the Rips filtrations
+                            from scale 54 (the runs X3 and Y3), the layers
+                            2 and 3 over their free model (light grey)
     rips-torus.png, rips-wedge.png
                             the Rips complexes of the two point clouds at
-                            scale 48, in perspective, on a transparent
+                            scale 54, in perspective, on a transparent
                             background
     torus-filtration.pdf, wedge-filtration.pdf (and .png)
                             the hand-made CW filtrations of the torus and
@@ -25,18 +29,18 @@ writes, in experiments/figures (the file names of the paper):
     borromean-complement.pdf (and .png)
                             the link filtrations, in the same way, as on
                             the poster
-    molecule-*.pdf          stick models of the molecular rings
+    molecule-*.pdf          stick models of the molecular rings, cropped to
+                            the drawing
     torsion-barcodes.pdf    the torsion experiment: lcq_1, lcq_2 and lcq_3
                             over F_2 of the torus, the Klein bottle and
                             S^1 v RP^2 (and a .png)
 
-Every barcode is drawn by plotting.draw_barcode. The layers that the
-compared examples share are grey, and the ones that tell them apart are in
-the colour of the example. The Rips filtrations of the torus and of the
-wedge are drawn as on the poster of the package: their barcodes without a
-title, with the layer in a legend and in the poster's fonts (Lato, with CM
-Bright for the maths, when LaTeX has them), and their complexes in the
-perspective of the interactive slides.
+Every barcode is drawn by plotting.draw_barcode, in LaTeX when it is
+installed, with its layer as the title (lcq_K) and no legend. The layers
+that the compared examples share are grey, and the ones that tell them
+apart are in the colour of the example. The complexes of the Rips
+filtrations of the torus and of the wedge are drawn in the perspective of
+the interactive slides.
 
 The same folder holds the figures that are drawn, not computed: each level
 of the hand-made filtrations (torus-level0.pdf, ..., wedge-level2.pdf, from
@@ -91,14 +95,14 @@ MOLECULES = {
     'catenane-detached': (examples.detached_catenane, ['#144696', '#96bef0']),
 }
 
-# The Rips filtrations of the torus and of the wedge, as on the poster:
-# name: (example, colour). Each barcode on its own panel of RIPS_PANEL
-# inches, its text at RIPS_TEXT pt.
+# The Rips filtrations of the torus and of the wedge: name: (example,
+# colour). Each barcode on its own panel of RIPS_PANEL inches, its text at
+# RIPS_TEXT pt (panel_style).
 RIPS = {'rips-torus': (examples.torus_rips, RED),
         'rips-wedge': (examples.wedge_rips, BLUE)}
 RIPS_PANEL = (4.6, 2.33)
 RIPS_TEXT = 16
-RIPS_SCALE = 48 # of the drawings of the complexes
+RIPS_SCALE = 54 # of the drawings of the complexes: the first scale of X3, Y3
 
 # The filtrations drawn level by level: figure: (the stem of the drawings of
 # its levels, stem-level0.pdf, stem-level1.pdf and stem-level2.pdf, and
@@ -146,27 +150,10 @@ def barcodes():
             save(fig, f'bars-{name}-lcq{k}.png')
 
 
-def poster_style():
-    # matplotlib settings of the poster: its fonts, if LaTeX has them, and a
-    # compact legend (it lies over the bars).
-    style = {'font.family': 'sans-serif', 'font.size': RIPS_TEXT,
-             'legend.fontsize': 0.7 * RIPS_TEXT,
-             'legend.title_fontsize': 0.7 * RIPS_TEXT, 'legend.borderpad': 0.3,
-             'legend.borderaxespad': 0.3, 'legend.handlelength': 1.2,
-             'legend.handletextpad': 0.4, 'legend.labelspacing': 0.2}
-    if plt.rcParams['text.usetex'] and _latex_has('lato.sty', 'cmbright.sty'):
-        style['text.latex.preamble'] = (r'\usepackage{cmbright}'
-                                        r'\usepackage[default]{lato}'
-                                        r'\usepackage[T1]{fontenc}')
-    return style
-
-
-def _latex_has(*packages):
-    if not shutil.which('kpsewhich'):
-        return False
-    found = subprocess.run(['kpsewhich', *packages], capture_output = True,
-                           text = True, check = False).stdout.split()
-    return len(found) == len(packages)
+def panel_style():
+    # matplotlib settings of the Rips panels: the fonts of the other
+    # barcodes (LaTeX, when it is installed), at RIPS_TEXT pt.
+    return {'font.size': RIPS_TEXT}
 
 
 def rips_barcodes():
@@ -176,14 +163,81 @@ def rips_barcodes():
         X = make()
         bars = X.lcs_barcodes(max_layer = 2)
         for k in (1, 2):
-            with plt.rc_context(poster_style()):
+            with plt.rc_context(panel_style()):
                 fig, ax = plt.subplots(figsize = RIPS_PANEL)
                 plotting.draw_barcode(
-                    ax, bars[k], '', X.filtration_levels + 1,
-                    legend_title = 'lcq level', collapse = k == 2,
-                    scales = X.scales, legend_loc = 'lower right',
+                    ax, bars[k], rf'$\mathrm{{lcq}}_{{{k}}}$', X.filtration_levels + 1,
+                    legend = False, collapse = k == 2, scales = X.scales,
                     colors = {1: GREY, 2: colour})
                 path = os.path.join(FIGURES, f'bars-{name}-lcq{k}.png')
+                plotting.save_axes(ax, path)
+                plt.close(fig)
+            print('saved', path, flush = True)
+
+
+# The free model of the Rips filtrations from scale 54 (the runs X3 and Y3
+# of run_experiments), drawn as rips_barcodes(): each layer k >= 2 over its
+# free model (light grey); for the torus, a dashed line where its last lcq_2
+# bar ends (the class of the torus is born in H_2 there).
+FREE_MODEL_LIGHT = '#dddddd'
+
+
+def basic_commutators(n, k):
+    # The basic commutators of weight k in the letters 0 < ... < n - 1
+    # (M. Hall), each as the tuple of letters that it involves.
+    by_weight = {1: [((i,), None, None) for i in range(n)]}
+    order = list(by_weight[1])
+    for w in range(2, k + 1):
+        by_weight[w] = []
+        for wl in range(w - 1, 0, -1):
+            for c in by_weight[wl]:
+                for d in by_weight[w - wl]:
+                    if order.index(c) <= order.index(d):
+                        continue # [c, d] needs c > d
+                    if c[2] is not None and order.index(c[2]) > order.index(d):
+                        continue # c = [x, y] needs y <= d
+                    by_weight[w].append((c[0] + d[0], c, d))
+        order += by_weight[w]
+    return [letters for letters, _, _ in by_weight[k]]
+
+
+def free_model_bars(bars1, k):
+    # Free_k of an lcq_1 barcode [(1, (birth, death)), ...]: one bar per basic
+    # commutator of weight k in its bars, the intersection of their bars.
+    letters = [bar for _, bar in bars1]
+    out = []
+    for word in basic_commutators(len(letters), k):
+        birth = max(letters[i][0] for i in word)
+        death = min(letters[i][1] for i in word)
+        if birth < death:
+            out.append((k, (birth, death)))
+    return out
+
+
+def free_model():
+    # The two point clouds from scale 54: X3 (torus, red) and Y3 (wedge, blue)
+    for run, tag, colour in (('X3', 'torus', RED), ('Y3', 'wedge', BLUE)):
+        make, arguments, _ = rx.RIPS[run]
+        X = make(**arguments)
+        bars = X.lcs_barcodes(max_layer = 3)
+        n = X.filtration_levels + 1
+        finite = [d for _, (b, d) in bars[2] if d != float('inf')]
+        for k in (1, 2, 3):
+            with plt.rc_context(panel_style()):
+                fig, ax = plt.subplots(figsize = RIPS_PANEL)
+                if k > 1:
+                    plotting.draw_barcode(
+                        ax, free_model_bars(bars[1], k), '', n, legend = False,
+                        collapse = True, scales = X.scales,
+                        colors = {k: FREE_MODEL_LIGHT})
+                plotting.draw_barcode(
+                    ax, bars[k], rf'$\mathrm{{lcq}}_{{{k}}}$', n, legend = False,
+                    collapse = True, scales = X.scales,
+                    colors = {1: GREY, 2: colour, 3: colour})
+                if k > 1 and run == 'X3': # where the class of the torus is born in H_2
+                    ax.axvline(X.scales[int(max(finite))], color = 'black', lw = 1,
+                               ls = (0, (4, 3)))
+                path = os.path.join(FIGURES, f'bars-free-model-{tag}-lcq{k}.png')
                 plotting.save_axes(ax, path)
                 plt.close(fig)
             print('saved', path, flush = True)
@@ -324,12 +378,23 @@ def drawn_filtrations():
 
 
 def molecules():
+    # The stick models without their blank margins, so that they can sit next
+    # to their barcodes: then cropped to the drawing with pdfcrop (TeX Live),
+    # if present.
     for name, (make, colours) in MOLECULES.items():
         X = make()
         width = 4 if np.ptp(X.points[:, 0]) < 40 else 10 # the rings apart are wide
         fig, ax = plt.subplots(figsize = (width, 4))
         plotting.draw_stick_model(ax, X.points, colours)
-        save(fig, f'molecule-{name}.pdf')
+        ax.set_axis_off()
+        ax.margins(0)
+        path = os.path.join(FIGURES, f'molecule-{name}.pdf')
+        fig.savefig(path, bbox_inches = 'tight', pad_inches = 0)
+        plt.close(fig)
+        if shutil.which('pdfcrop'): # the margins inside the axes, too
+            subprocess.run(['pdfcrop', path, path], check = True,
+                           stdout = subprocess.DEVNULL)
+        print('saved', path, flush = True)
 
 
 def torsion():
@@ -373,6 +438,7 @@ def main():
     os.makedirs(FIGURES, exist_ok = True)
     barcodes()
     rips_barcodes()
+    free_model()
     rips_complexes()
     drawn_filtrations()
     molecules()

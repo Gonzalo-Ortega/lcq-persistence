@@ -23,3 +23,4 @@ fi
 $python experiments/check_results.py || true # the failed checks are listed
 $python experiments/make_figures.py
 $python experiments/make_tables.py
+$python experiments/make_paper_tables.py
