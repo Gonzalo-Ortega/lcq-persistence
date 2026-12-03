@@ -1,9 +1,9 @@
 # Experiments
 
 The experiments of the paper: lcq barcodes of Vietoris–Rips filtrations of
-point clouds, of link complements and of molecular rings, over
-$\mathbb{Q}$, $\mathbb{F}_2$ and $\mathbb{F}_3$, with their persistent
-homology and a comparison with GAP's `nq`; and bigger examples on real data.
+point clouds, of link complements and of molecular rings, over $\mathbb{Q}$, $\mathbb{F}_2$
+and $\mathbb{F}_3$, with their persistent homology and a comparison with GAP's `nq`; and
+bigger examples on real data.
 Everything runs from the repository root, with the code of this repository
 (`src/`).
 
@@ -67,13 +67,12 @@ random with seed 0.
 | `rp2w` | `examples.rp2_wedge_rips()` | 324 on $S^1 \vee \mathbb{R}P^2$ in $\mathbb{R}^5$ | 54–68 | 3 |
 
 `torus`, `klein` and `rp2w` are the torsion experiment. The layers of the
-Klein bottle group are $\mathbb{Z} \oplus \mathbb{Z}/2, \mathbb{Z}/2,
-\mathbb{Z}/2, \dots$, and those of $\pi_1(S^1 \vee \mathbb{R}P^2) =
-\mathbb{Z} * \mathbb{Z}/2$ are $\mathbb{Z} \oplus \mathbb{Z}/2, \mathbb{Z}/2,
-(\mathbb{Z}/2)^2$. Their 2-torsion shows as extra infinite bars over
-$\mathbb{F}_2$ (`X.lcs_barcodes(p = 2)`), and not over $\mathbb{Q}$ or
-$\mathbb{F}_3$. The Klein bottle and $S^1 \vee \mathbb{R}P^2$ have the same
-homology over every field, and only $\mathrm{lcq}_3$ over $\mathbb{F}_2$
+Klein bottle group are $\mathbb{Z} \oplus \mathbb{Z}/2, \mathbb{Z}/2, \mathbb{Z}/2, \dots$,
+and those of $\pi_1(S^1 \vee \mathbb{R}P^2) = \mathbb{Z} * \mathbb{Z}/2$ are
+the groups $\mathbb{Z} \oplus \mathbb{Z}/2, \mathbb{Z}/2, (\mathbb{Z}/2)^2$. Their
+2-torsion shows as extra infinite bars over $\mathbb{F}_2$ (`X.lcs_barcodes(p = 2)`),
+and not over $\mathbb{Q}$ or $\mathbb{F}_3$. The Klein bottle and $S^1 \vee \mathbb{R}P^2$
+have the same homology over every field, and only $\mathrm{lcq}_3$ over $\mathbb{F}_2$
 tells them apart.
 
 **`handmade`.** `examples.torus()` and `examples.wedge()`: hand-made CW
