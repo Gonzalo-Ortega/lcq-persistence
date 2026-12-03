@@ -7,13 +7,13 @@ A filtration of complexes $X_0 \subseteq X_1 \subseteq \dots \subseteq X_N$ indu
 sequence of fundamental groups $G_t = \pi_1(X_t)$. For every $k \geq 1$,
 the layers $\gamma_k(G_t) / \gamma_{k+1}(G_t) \otimes \mathbb{F}$ of their
 lower central series, with the maps induced by the inclusions, form a
-persistence module, and this package computes its barcode. Layer 1 is
-$H_1$, so its barcode is the $H_1$ barcode. The higher layers can tell apart
+persistence module, and this package computes its barcode. Layer 1 is $H_1$,
+so its barcode is the $H_1$ barcode. The higher layers can tell apart
 spaces that homology cannot: a torus from $S^2 \vee S^1 \vee S^1$, or the
-complement of the Borromean rings from that of the unlink. Over
-$\mathbb{F}_p$, the barcodes also see the
-$p$-torsion of the layers: $\mathrm{lcq}_3$ over $\mathbb{F}_2$ tells a Klein bottle from
-$S^1 \vee \mathbb{R}P^2$, which have the same homology over every field.
+complement of the Borromean rings from that of the unlink. Over $\mathbb{F}_p$,
+the barcodes also see the $p\text{-torsion}$ of the layers: $\mathrm{lcq}_3$
+over $\mathbb{F}_2$ tells a Klein bottle from $S^1 \vee \mathbb{R}P^2$, which
+have the same homology over every field.
 
 ## Installation
 
@@ -68,9 +68,9 @@ Two notebooks go further, with their outputs:
   group presentations without any complex.
 - [examples.ipynb](notebooks/examples.ipynb)
   draws and computes the examples of `lcq_persistence.examples`, each a
-  function that returns one filtered complex: the torus and
-  $S^2 \vee S^1 \vee S^1$, link complements, Rips filtrations of point
-  clouds, torsion over $\mathbb{F}_2$, and molecular rings.
+  function that returns one filtered complex: the torus and $S^2 \vee S^1 \vee S^1$,
+  link complements, Rips filtrations of point clouds, torsion over $\mathbb{F}_2$,
+  and molecular rings.
 
 The molecular examples download their crystal structure (about 5 MB each)
 the first time, to `~/.cache/lcq_persistence`, or to the directory in the
@@ -90,8 +90,8 @@ tables to [experiments/](experiments/).
 It then runs `check_results.py`, which compares the results with the values
 that the paper states and prints PASS or FAIL for each. The experiments are:
 
-- Rips filtrations of point clouds, with thousands of levels, over
-  $\mathbb{Q}$, $\mathbb{F}_2$ and $\mathbb{F}_3$;
+- Rips filtrations of point clouds over $\mathbb{Q}$, $\mathbb{F}_2$ and $\mathbb{F}_3$,
+  with thousands of levels;
 - the hand-made filtrations, the link complements and the molecular rings;
 - their persistent homology, with GUDHI;
 - two baselines that recompute every level from scratch: this package's own
@@ -126,9 +126,9 @@ figure goes with each part of the paper.
    layers of every level and the maps between them come from this single
    sweep, for all layers up to `max_layer` at once. All the arithmetic is
    exact.
-3. **Barcodes.** Each layer becomes a graded $k[t]$-module presentation,
-   $k = \mathbb{Q}$ or $\mathbb{F}_p$, whose barcode is computed by a
-   sparse column reduction.
+3. **Barcodes.** Each layer becomes a presentation of a graded module over
+   the polynomial ring $k[t]$, with $k = \mathbb{Q}$ or $\mathbb{F}_p$, whose
+   barcode is computed by a sparse column reduction.
 
 The cost grows quickly with the first Betti number $b_1$ of the early
 levels. By Witt's formula, layer $k$ has about $b_1^k / k$ generators.
